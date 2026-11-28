@@ -301,12 +301,12 @@ body.onfoot #startBtn{display:none}
 
 
 /* showroom */
-#garage,#garage.modal.open{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-#gList{width:calc(var(--u)*158)!important;padding:calc(var(--u)*7);background:rgba(8,11,18,.78)}
+#garage,#garage.modal.open{touch-action:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#gList{width:calc(var(--u)*220)!important;padding:calc(var(--u)*7);background:rgba(8,11,18,.78)}
 #gList h2{font-size:calc(var(--u)*13);margin-bottom:calc(var(--u)*5)}
-#gList .gcar{padding:calc(var(--u)*5) calc(var(--u)*7);margin-bottom:calc(var(--u)*4);font-size:calc(var(--u)*11.5);border-radius:calc(var(--u)*8)}
-#gList .gcar small{font-size:calc(var(--u)*9.5)}
-#gList .tag{font-size:calc(var(--u)*9.5);padding:1px 5px}
+#gList .gcar{padding:calc(var(--u)*6) calc(var(--u)*9);margin-bottom:calc(var(--u)*5);font-size:calc(var(--u)*13);border-radius:calc(var(--u)*8)}
+#gList .gcar small{font-size:calc(var(--u)*10.5)}
+#gList .tag{font-size:calc(var(--u)*10.5);padding:1px 6px}
 #gList .chip.sm{font-size:calc(var(--u)*10);padding:calc(var(--u)*3) calc(var(--u)*6)}
 #gDet{width:calc(var(--u)*196)!important;background:rgba(8,11,18,.78)}
 #gDet h2{font-size:calc(var(--u)*15)}
@@ -315,6 +315,8 @@ body.inshow #shArrows{display:flex}
 #shArrows button{width:calc(var(--u)*46);height:calc(var(--u)*46);border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,22,.75);color:#fff;font-size:calc(var(--u)*20);cursor:pointer}
 #shTitle{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(var(--u)*10);display:none;font-weight:900;letter-spacing:.3em;font-size:calc(var(--u)*13);opacity:.85;pointer-events:none;text-shadow:0 2px 8px #000}
 body.inshow #shTitle{display:block}
+#shHint2{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(var(--u)*30);display:none;font-size:calc(var(--u)*10.5);opacity:.7;pointer-events:none;text-shadow:0 1px 4px #000}
+body.inshow #shHint2{display:block}
 body.inshow #hud,body.inshow #wheelZone,body.inshow #shifter,body.inshow .pedal,body.inshow .mirror,body.inshow #startBtn,body.inshow #sigs,body.inshow #nosB,body.inshow #shHint,body.inshow #mpHud{display:none!important}
 /* driving controls bar */
 #ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*42);transform:translateX(-50%);bottom:calc(var(--u)*11);display:none;gap:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*5);background:rgba(10,14,22,.72);border:1px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*16);align-items:center}
@@ -571,7 +573,8 @@ input[type=range]{width:calc(var(--u)*220)}
 <div id="popup"><b id="pTitle"></b><span id="pSub"></span></div>
 
 <div id="shTitle">MOTORCITIES SHOWROOM</div>
-<div id="shArrows"><button id="shPrev">‹</button><button id="shNext">›</button></div>
+<div id="shHint2">Drag to look around · pinch or scroll to zoom · two fingers to move</div>
+<div id="shArrows"><button id="shPrev">‹</button><button id="shReset" title="Reset view" style="font-size:calc(var(--u)*16)">⟲</button><button id="shNext">›</button></div>
 <div id="ctlBar">
   <button id="cLight" title="Headlights: off / low / high">💡</button>
   <button id="cHaz" title="Hazard lights">⚠️</button>
@@ -4102,9 +4105,12 @@ function updateCamera(dt){
   if(DEV&&window.__camOv){window.__camOv(camera);return;}
   if(PH.on){phCam();return;}
   if(garageOpen){
-    if(carObj.setCockpit)carObj.setCockpit(false);garAng+=dt*.5;camera.fov=48;if(camera.near!==.3)camera.near=.3;camera.updateProjectionMatrix();if(carObj.interior)carObj.interior.group.visible=false;carObj.root.visible=true;
+    if(carObj.setCockpit)carObj.setCockpit(false);camera.fov=48;if(camera.near!==.3)camera.near=.3;camera.updateProjectionMatrix();if(carObj.interior)carObj.interior.group.visible=false;carObj.root.visible=true;
     showroom.position.set(P.x,carRoot.position.y,P.z);if(carObj.root.position.y!==.1)carObj.root.position.y=.1;
-    camera.position.set(P.x+Math.sin(garAng)*8.5,2.2,P.z+Math.cos(garAng)*8.5);camera.lookAt(P.x,.9,P.z);return;
+    showroomKeep();
+    SRV.idle+=dt;if(SRV.idle>2.5&&!SRV.drag)SRV.yaw+=dt*.45;
+    {const cp=Math.cos(SRV.pitch),R=SRV.r,tx=P.x+SRV.px,ty=.9+SRV.py,tz=P.z+SRV.pz;
+      camera.position.set(tx+Math.sin(SRV.yaw)*cp*R,Math.max(.35,ty+Math.sin(SRV.pitch)*R),tz+Math.cos(SRV.yaw)*cp*R);camera.lookAt(tx,ty,tz);}return;
   }
   if(FL.on){flCam(dt);return;}
   if(onFoot){carObj.root.visible=true;walkCam(dt);return;}
@@ -4266,7 +4272,38 @@ const showroom=new THREE.Group();showroom.visible=false;scene.add(showroom);
   const l2=new THREE.PointLight(0xffe2c0,.7,40,1.6);l2.position.set(7,5,7);showroom.add(l2);
   const l3=new THREE.PointLight(0xc0d8ff,.7,40,1.6);l3.position.set(-7,5,-7);showroom.add(l3);
 }
+
+const SRV={yaw:0,pitch:.2,r:8.5,px:0,py:0,pz:0,idle:0,drag:false,ptr:new Map()};
+function gvReset(){SRV.pitch=.2;SRV.r=8.5;SRV.px=SRV.py=SRV.pz=0;SRV.idle=0;}
 let showHidden=[];
+function showroomKeep(){
+  for(const o of scene.children){if(o===showroom||o===carRoot||o.isLight||o.isCamera||!o.visible)continue;o.visible=false;showHidden.push(o);}
+}
+{
+  const g=$('garage'),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const dist=()=>{const a=[...SRV.ptr.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
+  g.addEventListener('pointerdown',e=>{if(e.target!==g)return;SRV.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{g.setPointerCapture(e.pointerId);}catch(_){}SRV.drag=true;SRV.idle=0;});
+  g.addEventListener('pointermove',e=>{
+    const p=SRV.ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;SRV.idle=0;
+    if(SRV.ptr.size>=2){
+      const old=dist();p.x=e.clientX;p.y=e.clientY;const nd=dist();
+      if(old>0)SRV.r=cl(SRV.r*old/Math.max(20,nd),3.2,12);
+      const s=SRV.r*.0032,cy=Math.cos(SRV.yaw),sy=Math.sin(SRV.yaw);
+      SRV.px=cl(SRV.px-dx*cy*s,-4,4);SRV.pz=cl(SRV.pz+dx*sy*s,-4,4);SRV.py=cl(SRV.py+dy*s,-.6,3);
+    }else{p.x=e.clientX;p.y=e.clientY;SRV.yaw-=dx*.009;SRV.pitch=cl(SRV.pitch+dy*.006,-.12,1.35);}
+  });
+  const up=e=>{SRV.ptr.delete(e.pointerId);if(!SRV.ptr.size)SRV.drag=false;};
+  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  g.addEventListener('wheel',e=>{if(e.target!==g)return;e.preventDefault();SRV.idle=0;SRV.r=cl(SRV.r*(1+Math.sign(e.deltaY)*.08),3.2,12);},{passive:false});
+  addEventListener('keydown',e=>{
+    if(!garageOpen||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
+    const k=e.code;SRV.idle=0;
+    if(k==='ArrowLeft'||k==='KeyA')SRV.yaw+=.08;else if(k==='ArrowRight'||k==='KeyD')SRV.yaw-=.08;
+    else if(k==='ArrowUp'||k==='KeyW')SRV.pitch=cl(SRV.pitch-.06,-.12,1.35);else if(k==='ArrowDown'||k==='KeyS')SRV.pitch=cl(SRV.pitch+.06,-.12,1.35);
+    else if(k==='Equal'||k==='KeyE')SRV.r=cl(SRV.r-.5,3.2,12);else if(k==='Minus'||k==='KeyQ')SRV.r=cl(SRV.r+.5,3.2,12);
+  });
+  $('shReset').onclick=gvReset;
+}
 function showroomOn(v){
   if(v){CTL.door=CTL.hood=CTL.trunk=0;CTL.doorT=CTL.hoodT=CTL.trunkT=0;if(CTL.P.door){CTL.P.door.visible=CTL.P.hood.visible=CTL.P.trunk.visible=false;}}
   showroom.visible=v;document.body.classList.toggle('inshow',v);
@@ -4285,7 +4322,7 @@ $('shPrev').onclick=()=>showroomStep(-1);$('shNext').onclick=()=>showroomStep(1)
 function openGarage(){
   if(FL.on){toast('Land and park the plane first',1800);return;}
   if(active&&false)return;
-  gSel=save.current;gColor=save.owned[gSel]||COLORS[0][1];garageOpen=true;
+  gvReset();gSel=save.current;gColor=save.owned[gSel]||COLORS[0][1];garageOpen=true;
   $('mL').style.visibility=$('mR').style.visibility=$('mC').style.visibility='hidden';
   openModal('garage');showroomOn(true);previewGarage();renderGarage();
 }
