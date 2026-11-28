@@ -822,7 +822,7 @@ function updatePoiMarkers(){
 /* ---------- hide / show the old city ---------- */
 function keepVisible(o){
   if(o===NJ.group||o===waterMesh)return true;
-  if(o.isLight||o.isCamera)return true;
+  if(o.isLight||o.isCamera||o===M.showroom)return true;
   if((skyline&&o===skyline)||(landmarkMesh&&o===landmarkMesh))return true;
   return o===M.carRoot||o===M.skyDome||o===M.sunMesh||o===M.moonMesh||o===M.stars||o===M.clouds;
 }
