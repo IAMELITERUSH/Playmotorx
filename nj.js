@@ -111,43 +111,98 @@ function polyFlat(B,pts,y,rgb){
   for(const f of faces)tri(B,k0+f[0],k0+f[1],k0+f[2],0,1,0);
 }
 const BPAL=[0xb9623f,0xc8b79a,0x9aa1a8,0xd8d0c0,0xa6745a,0x8c8f94,0xcdbf9d,0x7e8794,0xe0d6c3,0xb08060];
-function building(B,pts,hgt,kind,seedA,seedB){
+const SIDING=[0xe9e6df,0xd9cfae,0xb9c7d4,0xcbc6ba,0xdbbd9f,0xaab79c,0xe2dccb,0x9a5f4a,0xc9b79a,0xefece4];
+const SHINGLE=[0x4a4d52,0x5a4a42,0x3f4247,0x6a5446,0x555a60];
+const DOORS=[0x3a2a24,0x7a1f1f,0x1f3a5a,0x2f4f3a,0xeeeeee,0x5a3a1f];
+// oriented box: length along (ux,uz), depth across
+function obox(B,cx,y0,cz,ux,uz,w,h,d,rgb){
+  const vx=-uz,vz=ux,hw=w/2,hd=d/2,y1=y0+h;
+  const P=(a,b)=>[cx+ux*a+vx*b,cz+uz*a+vz*b];
+  const c=[P(-hw,-hd),P(hw,-hd),P(hw,hd),P(-hw,hd)];
+  for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const L=Math.hypot(nx,nz)||1;nx/=L;nz/=L;
+    if(nx*((a[0]+b[0])/2-cx)+nz*((a[1]+b[1])/2-cz)<0){nx=-nx;nz=-nz;}
+    const k=B.v(a[0],y0,a[1],nx,0,nz,rgb[0],rgb[1],rgb[2],.01,.01);B.v(b[0],y0,b[1],nx,0,nz,rgb[0],rgb[1],rgb[2],.01,.01);B.v(b[0],y1,b[1],nx,0,nz,rgb[0],rgb[1],rgb[2],.01,.01);B.v(a[0],y1,a[1],nx,0,nz,rgb[0],rgb[1],rgb[2],.01,.01);
+    tri(B,k,k+1,k+2,nx,0,nz);tri(B,k,k+2,k+3,nx,0,nz);}
+  const k=B.v(c[0][0],y1,c[0][1],0,1,0,rgb[0],rgb[1],rgb[2],.01,.01);for(let i=1;i<4;i++)B.v(c[i][0],y1,c[i][1],0,1,0,rgb[0],rgb[1],rgb[2],.01,.01);
+  tri(B,k,k+1,k+2,0,1,0);tri(B,k,k+2,k+3,0,1,0);
+}
+function isConvex(p,n){let sg=0;for(let i=0;i<n;i++){const a=i,b=(i+1)%n,c=(i+2)%n;const cr=(p[b*2]-p[a*2])*(p[c*2+1]-p[b*2+1])-(p[b*2+1]-p[a*2+1])*(p[c*2]-p[b*2]);if(Math.abs(cr)<1e-6)continue;const q=cr>0?1:-1;if(sg&&q!==sg)return false;sg=q;}return true;}
+function clipHalf(P,sign){ // P: [[x,z,v-vc]]
+  const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=a[2]*sign,fb=b[2]*sign;
+    if(fa>=0)out.push(a);
+    if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0]);}}
+  return out;
+}
+// pitched (gable) roof house with siding walls; returns false if it doesn't suit the footprint
+function gableHouse(B,pts,n,H,sgn,r1,r2,fe){
+  let best=0,ux=1,uz=0;
+  for(let i=0;i<n;i++){const j=(i+1)%n,dx=pts[j*2]-pts[i*2],dz=pts[j*2+1]-pts[i*2+1],L=Math.hypot(dx,dz);if(L>best){best=L;ux=dx/L;uz=dz/L;}}
+  const vx=-uz,vz=ux;
+  let vmin=1e9,vmax=-1e9,umin=1e9,umax=-1e9;
+  for(let i=0;i<n;i++){const u=pts[i*2]*ux+pts[i*2+1]*uz,v=pts[i*2]*vx+pts[i*2+1]*vz;vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);umin=Math.min(umin,u);umax=Math.max(umax,u);}
+  const vc=(vmin+vmax)/2,hv=(vmax-vmin)/2;if(hv<1.6)return false;
+  const rise=Math.min(4.4,hv*.74),sl=rise/hv;
+  const rY=v=>H+rise*(1-Math.abs(v-vc)/hv);
+  const wc=col(SIDING[Math.floor(r2*SIDING.length)],.6,r1),rcA=col(SHINGLE[Math.floor(r1*SHINGLE.length)],.8,r2);
+  // walls (gable ends follow the roof line)
+  let acc=0;
+  const wall=(x0,z0,y0t,x1,z1,y1t,nx,nz,u0,u1)=>{
+    const a=B.v(x0,0,z0,nx,0,nz,wc[0],wc[1],wc[2],u0,0),b=B.v(x1,0,z1,nx,0,nz,wc[0],wc[1],wc[2],u1,0),c=B.v(x1,y1t,z1,nx,0,nz,wc[0],wc[1],wc[2],u1,y1t/13.2),d=B.v(x0,y0t,z0,nx,0,nz,wc[0],wc[1],wc[2],u0,y0t/13.2);
+    tri(B,a,b,c,nx,0,nz);tri(B,a,c,d,nx,0,nz);};
+  for(let i=0;i<n;i++){
+    const j=(i+1)%n,x0=pts[i*2],z0=pts[i*2+1],x1=pts[j*2],z1=pts[j*2+1],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.05)continue;
+    let nx=dz/L,nz=-dx/L;if(sgn<0){nx=-nx;nz=-nz;}
+    const va=x0*vx+z0*vz,vb=x1*vx+z1*vz,ya=rY(va),yb=rY(vb),u0=acc/16,u1=(acc+L)/16;acc+=L;
+    if((va-vc)*(vb-vc)<0){const t=(vc-va)/(vb-va),xm=x0+dx*t,zm=z0+dz*t,um=u0+(u1-u0)*t;wall(x0,z0,ya,xm,zm,H+rise,nx,nz,u0,um);wall(xm,zm,H+rise,x1,z1,yb,nx,nz,um,u1);}
+    else wall(x0,z0,ya,x1,z1,yb,nx,nz,u0,u1);
+  }
+  // roof planes
+  const P=[];for(let i=0;i<n;i++)P.push([pts[i*2],pts[i*2+1],pts[i*2]*vx+pts[i*2+1]*vz-vc]);
+  for(const sg of[1,-1]){
+    const poly=clipHalf(P,sg);if(poly.length<3)continue;
+    const nl=Math.hypot(sl,1),nx=vx*sl*sg/nl,nz=vz*sl*sg/nl,ny=1/nl,m=sg>0?1:.9;
+    const k0=B.p.length/3;
+    for(const q of poly)B.v(q[0],rY(q[2]+vc),q[1],nx,ny,nz,rcA[0]*m,rcA[1]*m,rcA[2]*m,.012,.012);
+    for(let q=1;q<poly.length-1;q++)tri(B,k0,k0+q,k0+q+1,nx,ny,nz);
+  }
+  // chimney
+  if(r1<.55){const uu=umin+(umax-umin)*(.2+r2*.6),cx=ux*uu+vx*vc,cz=uz*uu+vz*vc;if(inPoly(cx,cz,pts))boxB(B,cx+vx*1.1,H+rise*.55,cz+vz*1.1,.9,2.8,.9,[.5,.28,.22],false);}
+  // stoop + door on the street-facing wall
+  if(fe>=0){
+    const i=fe,j=(i+1)%n,x0=pts[i*2],z0=pts[i*2+1],x1=pts[j*2],z1=pts[j*2+1],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);
+    if(L>3.6){const tx=dx/L,tz=dz/L;let nx=tz,nz=-tx;if(sgn<0){nx=-nx;nz=-nz;}
+      const f=.3+r1*.4,px=x0+dx*f,pz=z0+dz*f;
+      obox(B,px+nx*.95,0,pz+nz*.95,tx,tz,2.6,1.1,1.9,[.6,.6,.58]);
+      obox(B,px+nx*.5,1.1,pz+nz*.5,tx,tz,2.4,.12,1.0,[.7,.7,.68]);
+      const dc=col(DOORS[Math.floor(r2*DOORS.length)],0,0);
+      const k=B.v(px-tx*.55+nx*.03,1.2,pz-tz*.55+nz*.03,nx,0,nz,dc[0],dc[1],dc[2],.01,.01);B.v(px+tx*.55+nx*.03,1.2,pz+tz*.55+nz*.03,nx,0,nz,dc[0],dc[1],dc[2],.01,.01);B.v(px+tx*.55+nx*.03,3.4,pz+tz*.55+nz*.03,nx,0,nz,dc[0],dc[1],dc[2],.01,.01);B.v(px-tx*.55+nx*.03,3.4,pz-tz*.55+nz*.03,nx,0,nz,dc[0],dc[1],dc[2],.01,.01);
+      tri(B,k,k+1,k+2,nx,0,nz);tri(B,k,k+2,k+3,nx,0,nz);
+      // porch roof + posts on the bigger houses
+      if(r2>.4){obox(B,px+nx*1.1,3.6,pz+nz*1.1,tx,tz,3.0,.18,2.2,[.75,.74,.72]);for(const sd of[-1.3,1.3])beam(B,px+tx*sd+nx*2,1.1,pz+tz*sd+nz*2,px+tx*sd+nx*2,3.7,pz+tz*sd+nz*2,.2,[.93,.93,.9]);}
+    }
+  }
+  return true;
+}
+function building(B,pts,hgt,kind,seedA,seedB,fe){
   const n=pts.length/2;if(n<3)return false;
-  // area sign
   let s=0;for(let i=0;i<n;i++){const j=(i+1)%n;s+=pts[i*2]*pts[j*2+1]-pts[j*2]*pts[i*2+1];}
-  const r1=hash(seedA,seedB),r2=hash(seedB,seedA+7);
+  const r1=hash(seedA,seedB),r2=hash(seedB,seedA+7),areaB=Math.abs(s)/2;
   let H=hgt;
+  const house=(kind===0||kind===7)&&areaB<330&&areaB>22&&n<=10;
   if(!H){
-    switch(kind){case 0:H=5.5+r1*3.5;break;case 1:H=11+r1*18;break;case 2:H=7+r1*8;break;case 3:H=16+r1*40;break;case 4:H=8+r1*5;break;case 5:H=9+r1*8;break;case 6:H=9+r1*4;break;default:H=6+r1*9;}
-    // bigger footprints tend to be taller
-    const area=Math.abs(s)/2;if(kind>=2&&kind!==4&&area>1400)H+=r2*18;
+    switch(kind){case 0:H=7.6+r1*2.8;break;case 1:H=11+r1*18;break;case 2:H=7+r1*8;break;case 3:H=16+r1*40;break;case 4:H=8+r1*5;break;case 5:H=9+r1*8;break;case 6:H=9+r1*4;break;default:H=house?8+r1*3.2:6+r1*9;}
+    if(kind>=2&&kind!==4&&areaB>1400)H+=r2*18;
   }
   H=Math.max(3,Math.min(H,260));
-  let roofDone=false;
-  const wallCol=BPAL[Math.floor(r2*BPAL.length)];
-  const wc=col(wallCol,1,r1),rc=col(0x5a5d62,1,r2);
-  const areaB=Math.abs(s)/2;
-  if((kind===0||(kind===7&&H<9&&areaB<240))&&areaB<420&&n<=10){
-    let cx=0,cz=0;for(let i=0;i<n;i++){cx+=pts[i*2];cz+=pts[i*2+1];}cx/=n;cz/=n;
-    const rc2=col([0x7a4a3a,0x5d6065,0x8a5a45,0x4f5358,0x6b4a3d][Math.floor(r1*5)],1,r2);
-    const ka=B.v(cx,H+1.4+r2*1.6,cz,0,1,0,rc2[0]*1.1,rc2[1]*1.1,rc2[2]*1.1,.012,.012);
-    for(let i=0;i<n;i++){const j=(i+1)%n;
-      const p0=B.v(pts[i*2],H,pts[i*2+1],0,1,0,rc2[0],rc2[1],rc2[2],.012,.012),p1=B.v(pts[j*2],H,pts[j*2+1],0,1,0,rc2[0],rc2[1],rc2[2],.012,.012);
-      tri(B,p0,p1,ka,0,.6,0);}
-    roofDone=true;
-  }
-  // roof
+  if(house&&H<=13.5&&isConvex(pts,n)){if(gableHouse(B,pts,n,H,s>0?1:-1,r1,r2,fe))return true;}
+  const wc=col(house?SIDING[Math.floor(r2*SIDING.length)]:BPAL[Math.floor(r2*BPAL.length)],1,r1),rc=col(0x5a5d62,1,r2);
   const cont=[];for(let i=0;i<n;i++)cont.push(new THREE.Vector2(pts[i*2],pts[i*2+1]));
   let faces;try{faces=THREE.ShapeUtils.triangulateShape(cont,[]);}catch(e){faces=null;}
   if(!faces||!faces.length)return false;
-  if(!roofDone){
-    const k0=B.p.length/3;
-    for(let i=0;i<n;i++)B.v(pts[i*2],H,pts[i*2+1],0,1,0,rc[0],rc[1],rc[2],.012,.012);
-    for(const f of faces)tri(B,k0+f[0],k0+f[1],k0+f[2],0,1,0);
-    // rooftop unit on bigger flat roofs
-    if(areaB>180&&H>6){let cx=0,cz=0;for(let i=0;i<n;i++){cx+=pts[i*2];cz+=pts[i*2+1];}cx/=n;cz/=n;if(inPoly(cx,cz,pts))boxB(B,cx,H,cz,3+r1*3,1.6+r2*1.4,3+r2*3,[.42,.43,.45],false);}
-  }
-  // walls
+  const k0=B.p.length/3;
+  for(let i=0;i<n;i++)B.v(pts[i*2],H,pts[i*2+1],0,1,0,rc[0],rc[1],rc[2],.012,.012);
+  for(const f of faces)tri(B,k0+f[0],k0+f[1],k0+f[2],0,1,0);
+  if(areaB>180&&H>6){let cx=0,cz=0;for(let i=0;i<n;i++){cx+=pts[i*2];cz+=pts[i*2+1];}cx/=n;cz/=n;if(inPoly(cx,cz,pts))boxB(B,cx,H,cz,3+r1*3,1.6+r2*1.4,3+r2*3,[.42,.43,.45],false);}
   let acc=0;
   for(let i=0;i<n;i++){
     const j=(i+1)%n,x0=pts[i*2],z0=pts[i*2+1],x1=pts[j*2],z1=pts[j*2+1];
