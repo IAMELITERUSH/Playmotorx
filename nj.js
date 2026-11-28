@@ -54,7 +54,7 @@ function initMats(){
 
 /* ---------- geometry helpers ---------- */
 function hash(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296;}
-const ROAD_W_BASE={0:9,1:5,2:8.5,3:5,4:7.5,5:4.6,6:7,7:4.6,8:6.4,9:4.4,10:6,11:6,12:4.6,13:3.8},ROAD_W={};for(const k in ROAD_W_BASE)ROAD_W[k]=ROAD_W_BASE[k]*1.4;
+const ROAD_W_BASE={0:9,1:5,2:8.5,3:5,4:7.5,5:4.6,6:7,7:4.6,8:6.4,9:4.4,10:6,11:6,12:4.6,13:3.8},ROAD_W={};for(const k in ROAD_W_BASE)ROAD_W[k]=Math.min(24,Math.max(9,ROAD_W_BASE[k]*2.3));
 const ROAD_COL={0:0x3b3e43,1:0x3f4247,2:0x3d4045,3:0x404348,4:0x43464b,5:0x45484d,6:0x474a4f,7:0x474a4f,8:0x4a4d52,9:0x4a4d52,10:0x4c4f54,11:0x4e5156,12:0x505358,13:0x55585d};
 class Buf{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[];}
   v(x,y,z,nx,ny,nz,r,g,b,u,w){const k=this.p.length/3;this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(r,g,b);this.u.push(u||0,w||0);return k;}
@@ -332,25 +332,67 @@ function buildDress(cell){
   m.userData.tris=B.i.length/3;return m;
 }
 let dressBusy=0;
-let doorCool=0,doorHint=0;
+let doorCool=0,doorHint=0,dealCool=0;
+const STORE_KEYS=['pizza','cafe','barber','pharm','burger','bake','groc','sushi','nail','laun','phone','pet','book','gym','hw','bank'];
+const DMV_T={x:0,z:0,set:false};
+const njDefs={};
+function houseDef(d){
+  const id='nj_'+Math.round(d.x)+'_'+Math.round(d.z);
+  if(njDefs[id])return njDefs[id];
+  const apt=d.md===A.m.a3||d.md===A.m.a3b||d.md===A.m.a3s||d.md===A.m.a4;
+  const base=apt?'apt2':d.md===A.m.h1?'town':'fam';
+  const rnd=hash(Math.round(d.x*3),Math.round(d.z*3));
+  const price=Math.round((apt?950000:base==='town'?1100000:1450000)*(.85+rnd*.35)/1000)*1000;
+  const no=100+Math.floor(rnd*880);
+  const def={id,name:(apt?'Bayonne Apartment #':'Bayonne House #')+no,price,type:apt?'Apartment':'House',icon:apt?'🏢':'🏠',src:'nj',nj:true};
+  M.HL[id]=M.HL[base];njDefs[id]=def;return def;
+}
+function doorSpecial(d){ // the DMV: the shop door nearest the Bayonne spawn
+  if(!d.shop)return null;
+  if(d.dmv===undefined){d.dmv=false;}
+  return d.dmv?'dmv':null;
+}
+function pickDmv(){
+  let best=null,bd=1e9;
+  for(const[,t]of NJ.tiles)for(const d of t.doors||[]){if(!d.shop)continue;const q=Math.hypot(d.x-DMV_T.x,d.z-DMV_T.z);if(q<bd){bd=q;best={d,q};}}
+  if(best&&best.q<260){for(const[,t]of NJ.tiles)for(const d of t.doors||[])d.dmv=false;best.d.dmv=true;DMV_T.door=best.d;}
+}
+let dmvPickT=0;
+const shopLabels=[];
+function shopLabelTick(){
+  const near=[];const w=M.onFoot?M.walker:M.P;
+  for(const[,t]of NJ.tiles)for(const d of t.doors||[]){if(!d.shop&&!d.dmv)continue;const q=Math.hypot(d.x-w.x,d.z-w.z);if(q<70)near.push([q,d]);}
+  near.sort((a,b)=>a[0]-b[0]);const keep=new Set(near.slice(0,6).map(x=>x[1]));
+  for(let i=shopLabels.length-1;i>=0;i--){const e=shopLabels[i];if(!keep.has(e.d)){NJ.group.remove(e.sp);shopLabels.splice(i,1);}else keep.delete(e.d);}
+  for(const d of keep){
+    const key=d.dmv?'dmv':STORE_KEYS[d.h%STORE_KEYS.length];const def=M.STDEFS[key];if(!def)continue;
+    const sp=M.labelSprite((d.dmv?'🪪 ':'')+def.name,d.dmv?'#0b3d91':'#2a3a4a');sp.position.set(d.x+d.fx*.5,10,d.z+d.fz*.5);NJ.group.add(sp);shopLabels.push({d,sp});
+  }
+}
 function doorTick(dt){
   const w=M.walker;
   if(M.inHome){doorCool=2.5;return;}
+  dmvPickT-=dt;if(dmvPickT<=0){dmvPickT=3;if(!DMV_T.set&&NJ.spawn){DMV_T.x=NJ.spawn[0]+60;DMV_T.z=NJ.spawn[1];DMV_T.set=true;}if(DMV_T.set)pickDmv();}
+  if(NJ.frame%30===0)shopLabelTick();
+  // car dealerships: walk up to one on foot
+  dealCool-=dt;
+  if(M.onFoot&&M.modalCount===0&&dealCool<=0){
+    for(const L of PO.list||[]){if(L.kind!=='dealership')continue;if(Math.hypot(L.px-w.x,L.pz-w.z)<9){dealCool=6;M.toast('🚗 Welcome to '+L.name,1800);M.openGarage();break;}}
+  }
   if(doorCool>0){doorCool-=dt;return;}
   if(!M.onFoot||M.modalCount>0)return;
   let best=null,bd=1e9;
   for(const[,t]of NJ.tiles){if(!t.doors)continue;for(const d of t.doors){const dx=w.x-d.x,dz=w.z-d.z;if(Math.abs(dx)>5||Math.abs(dz)>5)continue;const dd=Math.hypot(dx,dz);if(dd<bd){bd=dd;best=d;}}}
   if(!best)return;
   if(bd<2.2){
-    const keys=['pizza','cafe','barber','pharm','burger','bake','groc','sushi','nail','laun'];
-    let def;
-    if(best.shop)def=M.STDEFS[keys[best.h%keys.length]];
-    else if(best.md===A.m.a3||best.md===A.m.a3b||best.md===A.m.a3s||best.md===A.m.a4)def={id:'apt2',name:'Bayonne Apartment',price:0,type:'Apartment'};
-    else def={id:'fam',name:'Bayonne Two-Family',price:0,type:'House'};
+    let def,preview=false;
+    if(best.dmv)def=M.STDEFS.dmv;
+    else if(best.shop)def=M.STDEFS[STORE_KEYS[best.h%STORE_KEYS.length]];
+    else{def=houseDef(best);preview=!M.ownsH(def.id);}
     if(!def)return;
-    M.enterHome(def,false);
+    M.enterHome(def,preview);
     if(M.inHome){M.inHome.door={x:best.x,z:best.z,fx:best.fx,fz:best.fz,open:0,plz:null};M.inHome.exitGrace=.8;doorCool=2.5;
-      if(!def.store)M.toast('🚪 Welcome inside — Bayonne, NJ',2200);}
+      if(def.nj)M.toast(preview?'🏠 '+def.name+' is for sale — tap Buy to make it yours':'🏠 Welcome home — '+def.name,2800);}
   }else if(bd<6&&doorHint<=0){doorHint=25;M.toast('🚪 Walk up to the door to go inside',2000);}
 }
 function updateDress(px,pz){
@@ -386,7 +428,7 @@ function buildTile(key,data){
   // sidewalks first (under the asphalt)
   for(const r of data.r||[]){
     const t=r[0],fl=r[2];if(t<4||t>13||(fl&6))continue;
-    let w=ROAD_W[t]||5;if(r[1])w=Math.max(w,r[1]*4);
+    let w=ROAD_W[t]||5;if(r[1])w=Math.max(w,r[1]*4.8);
     if(t===13)continue;
     ribbon(F,polyPts(r[3]),w+(t>=8?5.2:6),.022,col(0x9b9c97,.6,.5));
   }
@@ -395,7 +437,7 @@ function buildTile(key,data){
   const roads=(data.r||[]).slice().sort((a,b)=>b[0]-a[0]);
   for(const r of roads){
     const t=r[0],ln=r[1],fl=r[2];if(fl&4)continue;
-    let w=ROAD_W[t]||5;if(ln)w=Math.max(w,ln*4);if(!(fl&1)&&t<=3)w=Math.max(w,9);
+    let w=ROAD_W[t]||5;if(ln)w=Math.max(w,ln*4.8);if(!(fl&1)&&t<=3)w=Math.max(w,12);
     const y=.04+(13-t)*.0035+((fl&2)?.05:0);
     const pts=polyPts(r[3]),ys=r[4]?polyPts(r[4]):null;
     ribbon(F,pts,w,y,col(ROAD_COL[t]||0x4a4d52,0,0),ys);
