@@ -214,6 +214,134 @@ function beam(B,x0,y0,z0,x1,y1,z1,w,rgb){
 /* ---------- tile build ---------- */
 function polyPts(a){const o=new Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/10;return o;}
 function inPoly(x,z,P){let c=false;const n=P.length/2;for(let i=0,j=n-1;i<n;j=i++){const xi=P[i*2],zi=P[i*2+1],xj=P[j*2],zj=P[j*2+1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c;}return c;}
+/* ---------- real 3D building models (Quaternius, CC0) placed on real footprints ---------- */
+const ASSET_FILES={h2:'2Story_GableRoof_Mat',h1:'1Story_GableRoof_Mat',hs:'2Story_Sidehouse_Mat',a3:'3Story_Small_Mat',a3b:'3Story_Balcony_Mat',a4:'4Story_Mat',a3s:'3Story_Slim_Mat',s1:'1Story_Sign_Mat',s2:'2Story_Sign_Mat'};
+const WALLS=[0xd8d2bd,0xd9c98b,0xa9bccb,0xa6b79f,0xb4b6b4,0xe6e4dc,0xbfa57f,0x9a4a3a,0x7d3d33,0xc9b79a,0x8f4e3b,0xcfc3a1];
+const ROOFS=[0x4a4d52,0x5a4a42,0x3d3f44,0x56534f];
+const A={ready:false,m:{}};NJ.assets=A;
+let assetP=null;
+function loadAssets(){
+  if(assetP)return assetP;
+  if(!THREE.GLTFLoader){assetP=Promise.resolve(false);return assetP;}
+  assetP=(async()=>{
+    const ld=new THREE.GLTFLoader();
+    const keys=Object.keys(ASSET_FILES);
+    await Promise.all(keys.map(k=>new Promise(res=>ld.load('models/nj/'+ASSET_FILES[k]+'.glb',g=>{try{A.m[k]=prepModel(g.scene);}catch(e){console.warn('nj model',k,e&&e.message);}res();},undefined,()=>res()))));
+    A.ready=!!(A.m.h2&&A.m.a3);
+    matDress=new THREE.MeshLambertMaterial({vertexColors:true});
+    return A.ready;
+  })();
+  return assetP;
+}
+let matDress=null;
+function prepModel(root){
+  root.updateMatrixWorld(true);
+  const prims=[];let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+  root.traverse(o=>{
+    if(!o.isMesh)return;const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal;if(!pa||!na)return;
+    const mat=Array.isArray(o.material)?o.material[0]:o.material;
+    const c=mat.color||new THREE.Color(.5,.5,.5);
+    nm.getNormalMatrix(o.matrixWorld);
+    const n=pa.count,P=new Float32Array(n*3),N=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;
+      x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);
+      v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z;
+    }
+    let idx=g.index?Array.from(g.index.array):null;if(!idx){idx=[];for(let i=0;i<n;i++)idx.push(i);}
+    const r=c.r,gg=c.g,b=c.b,lum=.3*r+.59*gg+.11*b;
+    let cat='keep';
+    if(gg>b*.95&&gg>r*1.1){cat=r>.2?'trim':(lum>.12?'wall':'dark');}
+    prims.push({P,N,idx,c:[r,gg,b],lum,cat});
+  });
+  const cx=(x0+x1)/2,cz=(z0+z1)/2;
+  for(const p of prims){for(let i=0;i<p.P.length;i+=3){p.P[i]-=cx;p.P[i+1]-=y0;p.P[i+2]-=cz;}}
+  return{prims,w:x1-x0,h:y1-y0,d:z1-z0,tris:prims.reduce((s,p)=>s+p.idx.length/3,0)};
+}
+function obbOf(pts){
+  const n=pts.length/2;let best=null;
+  for(let i=0;i<n;i++){
+    const j=(i+1)%n,dx=pts[j*2]-pts[i*2],dz=pts[j*2+1]-pts[i*2+1],L=Math.hypot(dx,dz);if(L<.5)continue;
+    const ux=dx/L,uz=dz/L,vx=-uz,vz=ux;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+    for(let k=0;k<n;k++){const a=pts[k*2]*ux+pts[k*2+1]*uz,b=pts[k*2]*vx+pts[k*2+1]*vz;if(a<a0)a0=a;if(a>a1)a1=a;if(b<b0)b0=b;if(b>b1)b1=b;}
+    const ar=(a1-a0)*(b1-b0);if(!best||ar<best.ar)best={ar,ux,uz,vx,vz,a0,a1,b0,b1};
+  }
+  return best;
+}
+function polyArea(pts){const n=pts.length/2;let s=0;for(let i=0;i<n;i++){const j=(i+1)%n;s+=pts[i*2]*pts[j*2+1]-pts[j*2]*pts[i*2+1];}return Math.abs(s)/2;}
+// returns a placement for a real model on this footprint, or null to keep the procedural box
+function modelPlan(b,pts,rd,ox,oz){
+  if(!A.ready)return null;
+  const kind=b[0],n=pts.length/2;if(n<4||n>12||kind===3||kind===4||kind===5||kind===6)return null;
+  const area=polyArea(pts);if(area<70||area>420)return null;
+  const o=obbOf(pts);if(!o)return null;
+  const w=o.a1-o.a0,d=o.b1-o.b0;if(area/(w*d)<.7)return null;
+  const mid_a=(o.a0+o.a1)/2,mid_b=(o.b0+o.b1)/2,cx=o.ux*mid_a+o.vx*mid_b,cz=o.uz*mid_a+o.vz*mid_b;
+  // nearest local road -> which side is the front
+  let bd=1e9,tx=0,tz=0,rt=13;
+  for(const r of rd){const a=r.p;for(let i=0;i+3<a.length;i+=2){
+    const x0=a[i],z0=a[i+1],dx=a[i+2]-x0,dz=a[i+3]-z0,L2=dx*dx+dz*dz;if(L2<.01)continue;
+    let t=((cx-x0)*dx+(cz-z0)*dz)/L2;t=t<0?0:t>1?1:t;const px=x0+dx*t,pz=z0+dz*t,dd=Math.hypot(px-cx,pz-cz);
+    if(dd<bd){bd=dd;tx=px-cx;tz=pz-cz;rt=r.t;}}}
+  const axes=[[o.ux,o.uz],[-o.ux,-o.uz],[o.vx,o.vz],[-o.vx,-o.vz]];
+  let fn=axes[0],bs=-9;
+  if(bd<70){const L=Math.hypot(tx,tz)||1;for(const a of axes){const s=a[0]*tx/L+a[1]*tz/L;if(s>bs){bs=s;fn=a;}}}
+  else fn=(d<w)?axes[2]:axes[0];
+  const alongU=Math.abs(fn[0]*o.ux+fn[1]*o.uz)>.7;
+  const depth=alongU?w:d,front=alongU?d:w;
+  const h1=hash(Math.floor((cx+ox)*5),Math.floor((cz+oz)*5)),h2=hash(Math.floor((cz+oz)*3),Math.floor((cx+ox)*3));
+  const shop=(kind===2)||(rt<=8&&area>90&&h1<.45);
+  let key;
+  if(shop)key=h2<.5?'s1':'s2';
+  else if(area>230)key=h2<.5?'a4':'a3b';
+  else if(front<7)key=h2<.5?'a3s':'a3';
+  else key=h2<.45?'h2':h2<.6?'h1':h2<.8?'hs':(h2<.9?'a3':'a3b');
+  const md=A.m[key];if(!md)return null;
+  const sx=front/md.w,sz=depth/md.d;if(sx<.45||sx>9||sz<.45||sz>9)return null;
+  let sy=sx*(.9+h1*.25);const known=b[1]/10;if(known>2)sy=known/md.h;sy=Math.min(sy,(shop?9:14)/md.h);sy=Math.max(sy,5.5/md.h);
+  return{md,cx,cz,th:Math.atan2(fn[0],fn[1]),sx:sx*1.01,sy,sz:sz*1.01,wall:Math.floor(h1*WALLS.length),roof:Math.floor(h2*ROOFS.length),shop};
+}
+const _M4=new THREE.Matrix4(),_N3=new THREE.Matrix3(),_V=new THREE.Vector3(),_Q=new THREE.Quaternion(),_E=new THREE.Euler(),_S=new THREE.Vector3(),_Tt=new THREE.Vector3();
+function addInst(B,pl){
+  _E.set(0,pl.th,0);_Q.setFromEuler(_E);_S.set(pl.sx,pl.sy,pl.sz);_Tt.set(pl.cx,0,pl.cz);_M4.compose(_Tt,_Q,_S);_N3.getNormalMatrix(_M4);
+  const wc=col(WALLS[pl.wall],0,.5),rc=col(ROOFS[pl.roof],0,.5),tc=col(0xe4e0d4,0,.5),
+        shopCol=col([0xb5282e,0x1f5fa8,0x1c7a4a,0xd9a21b,0x6a2a8a,0x20808a][pl.wall%6],0,.5);
+  for(const p of pl.md.prims){
+    let r,g,b;
+    if(p.cat==='wall'){const f=.78+p.lum*1.5;r=wc[0]*f;g=wc[1]*f;b=wc[2]*f;}
+    else if(p.cat==='trim'){r=tc[0];g=tc[1];b=tc[2];}
+    else if(p.cat==='dark'){r=rc[0];g=rc[1];b=rc[2];}
+    else{ // doors, windows, stone: lift linear values to display range
+      r=Math.pow(p.c[0],.5);g=Math.pow(p.c[1],.5);b=Math.pow(p.c[2],.5);
+      if(pl.shop&&p.c[0]>.15&&p.c[1]<.09&&p.c[2]<.06){r=shopCol[0];g=shopCol[1];b=shopCol[2];}
+    }
+    const base=B.p.length/3,n=p.P.length/3;
+    for(let i=0;i<n;i++){
+      _V.set(p.P[i*3],p.P[i*3+1],p.P[i*3+2]).applyMatrix4(_M4);
+      const nx=p.N[i*3],ny=p.N[i*3+1],nz=p.N[i*3+2];
+      const px=_N3.elements,mx=px[0]*nx+px[3]*ny+px[6]*nz,my=px[1]*nx+px[4]*ny+px[7]*nz,mz=px[2]*nx+px[5]*ny+px[8]*nz,ml=Math.hypot(mx,my,mz)||1;
+      B.p.push(_V.x,_V.y,_V.z);B.n.push(mx/ml,my/ml,mz/ml);B.c.push(r,g,b);B.u.push(0,0);
+    }
+    for(let i=0;i<p.idx.length;i++)B.i.push(base+p.idx[i]);
+  }
+}
+const CELL=400/3;
+function buildDress(cell){
+  const B=new Buf();for(const pl of cell.items)addInst(B,pl);
+  const m=new THREE.Mesh(B.geo(false),matDress);m.castShadow=true;m.receiveShadow=true;m.matrixAutoUpdate=false;m.updateMatrix();
+  m.userData.tris=B.i.length/3;return m;
+}
+let dressBusy=0;
+function updateDress(px,pz){
+  let built=0;
+  for(const[,t]of NJ.tiles){if(!t.cells)continue;
+    for(const c of t.cells){
+      const d=Math.hypot(c.cx-px,c.cz-pz);
+      if(!c.dress&&d<dressR()){if(built<1){c.dress=buildDress(c);t.group.add(c.dress);c.swap.visible=false;built++;}}
+      else if(c.dress&&d>dressR()+70){t.group.remove(c.dress);c.dress.geometry.dispose();c.dress=null;c.swap.visible=true;}
+    }}
+}
+const dressR=()=>M.gfxQ==='std'?95:150;
 function buildTile(key,data){
   const [ti,tj]=key.split('_').map(Number),ox=ti*T,oz=tj*T;
   const g=new THREE.Group();g.position.set(ox,0,oz);
@@ -269,18 +397,32 @@ function buildTile(key,data){
         tri(F,k,k+1,k+2,0,1,0);tri(F,k,k+2,k+3,0,1,0);}
       cnt++;}
    }}
-  // buildings (+ collision records)
+  // buildings (+ collision records). Footprints that fit a real model go to a per-cell "swap" mesh
+  // that is hidden when the cell is dressed with 3D models; everything else is always procedural.
   const col2=[];
+  const rdLocal=[];for(const r of data.r||[]){if(r[0]<3||r[0]>12||(r[2]&6))continue;rdLocal.push({t:r[0],p:polyPts(r[3])});}
+  const cellMap=new Map(),planned=new Set();let bi=0;
+  const cellOf=(cx,cz)=>{const a=Math.floor(cx/CELL),b=Math.floor(cz/CELL),k=a+','+b;let c=cellMap.get(k);if(!c){c={keep:new Buf(),swap:new Buf(),items:[],cx:ox+(a+.5)*CELL,cz:oz+(b+.5)*CELL};cellMap.set(k,c);}return c;};
   for(const b of data.b||[]){
-    const pts=polyPts(b[2]);
-    if(building(Bd,pts,b[1]/10,b[0],Math.floor((ox+pts[0])*3.1),Math.floor((oz+pts[1])*3.1))){
+    const bidx=bi++;const pts=polyPts(b[2]);
+    let mx=0,mz=0;for(let i=0;i<pts.length;i+=2){mx+=pts[i];mz+=pts[i+1];}mx/=pts.length/2;mz/=pts.length/2;
+    const cell=cellOf(mx,mz);
+    const pl=modelPlan(b,pts,rdLocal,ox,oz);
+    if(building(pl?cell.swap:cell.keep,pts,b[1]/10,b[0],Math.floor((ox+pts[0])*3.1),Math.floor((oz+pts[1])*3.1))){
+      if(pl){cell.items.push(pl);planned.add(bidx);}
       let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<pts.length;i+=2){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+1]);z1=Math.max(z1,pts[i+1]);}
       col2.push({x0:x0+ox,x1:x1+ox,z0:z0+oz,z1:z1+oz,p:pts,ox,oz});
     }
   }
+  const cellsOut=[];
+  for(const[,c]of cellMap){
+    if(c.keep.i.length){const mk=new THREE.Mesh(c.keep.geo(true),matBld);mk.castShadow=true;mk.receiveShadow=true;mk.matrixAutoUpdate=false;g.add(mk);}
+    if(c.swap.i.length){const ms=new THREE.Mesh(c.swap.geo(true),matBld);ms.castShadow=true;ms.receiveShadow=true;ms.matrixAutoUpdate=false;g.add(ms);c.swapMesh=ms;cellsOut.push({swap:ms,items:c.items,cx:c.cx,cz:c.cz,dress:null});}
+  }
   // shopfronts on commercial buildings
-  const Sh=new Buf();
+  const Sh=new Buf();let si=-1;
   for(const b of data.b||[]){
+    si++;if(planned.has(si))continue;
     const kind=b[0],H=b[1]/10;if(!(kind===2||(kind===7&&H<=16)))continue;
     const p=b[2];const n=p.length/2;if(n<4||n>10)continue;
     const edges=[];for(let i=0;i<n;i++){const j=(i+1)%n,dx=(p[j*2]-p[i*2])/10,dz=(p[j*2+1]-p[i*2+1])/10,L=Math.hypot(dx,dz);if(L>=8)edges.push([L,i,j]);}
@@ -345,7 +487,6 @@ function buildTile(key,data){
     }
   }
   const mf=new THREE.Mesh(F.geo(false),matFlat);mf.receiveShadow=true;mf.matrixAutoUpdate=false;g.add(mf);
-  if(Bd.i.length){const mb=new THREE.Mesh(Bd.geo(true),matBld);mb.castShadow=true;mb.receiveShadow=true;mb.matrixAutoUpdate=false;g.add(mb);}
   if(Sh.i.length){const ms=new THREE.Mesh(Sh.geo(true),matShop);ms.matrixAutoUpdate=false;ms.receiveShadow=true;g.add(ms);}
   if(Lm.i.length){const ml=new THREE.Mesh(Lm.geo(false),matLamp);ml.matrixAutoUpdate=false;g.add(ml);}
   if(Gl.i.length){const mg=new THREE.Mesh(Gl.geo(true),matGlow);mg.matrixAutoUpdate=false;mg.renderOrder=3;g.add(mg);}
@@ -355,7 +496,7 @@ function buildTile(key,data){
   NJ.stats.bld+=col2.length;
   const ways=[];
   for(const r of data.r||[]){if(r[0]>11||(r[2]&6))continue;const pts=polyPts(r[3]);for(let q=0;q<pts.length;q+=2){pts[q]+=ox;pts[q+1]+=oz;}ways.push({pts,t:r[0],oneway:!!(r[2]&1)});}
-  return{key,group:g,col:col2,ways,br};
+  return{key,group:g,col:col2,ways,br,cells:cellsOut};
 }
 function disposeTile(t){NJ.group.remove(t.group);t.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});NJ.stats.bld-=t.col.length;}
 
@@ -654,6 +795,7 @@ NJ.enter=async function(){
   const sp=toXZ(40.6693,-74.1143);
   NJ.spawn=sp;
   hideOld();
+  await loadAssets();
   await applyPois();
   M.teleport(sp[0],sp[1],0);
   stream(sp[0],sp[1]);
@@ -708,6 +850,7 @@ NJ.update=function(dt){NJ.dt=dt;
   if(M.scene.fog&&M.scene.fog.far>=400)M.scene.fog.far=1800;
   waterMesh.position.x=M.P.x;waterMesh.position.z=M.P.z;
   if(NJ.frame%20===0)stream(M.P.x,M.P.z);
+  if(NJ.frame%5===0)updateDress(M.P.x,M.P.z);
   trafficUpdate(Math.min(.1,NJ.dt||.033));
   if(NJ.frame%45===0)hideOld();
   if(NJ.frame%60===5)updatePoiMarkers();
