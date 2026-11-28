@@ -317,7 +317,7 @@ body.inshow #shArrows{display:flex}
 body.inshow #shTitle{display:block}
 body.inshow #hud,body.inshow #wheelZone,body.inshow #shifter,body.inshow .pedal,body.inshow .mirror,body.inshow #startBtn,body.inshow #sigs,body.inshow #nosB,body.inshow #shHint,body.inshow #mpHud{display:none!important}
 /* driving controls bar */
-#ctlBar{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*3);display:none;gap:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*5);background:rgba(10,14,22,.72);border:1px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*16);align-items:center}
+#ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*42);transform:translateX(-50%);bottom:calc(var(--u)*11);display:none;gap:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*5);background:rgba(10,14,22,.72);border:1px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*16);align-items:center}
 body.driving #ctlBar{display:flex}
 body.onfoot #ctlBar,body.inhome #ctlBar,body.inshow #ctlBar{display:none!important}
 #ctlBar button{position:relative;width:calc(var(--u)*30);height:calc(var(--u)*26);border-radius:calc(var(--u)*8);border:1px solid rgba(255,255,255,.14);background:#161b26;color:#fff;font-size:calc(var(--u)*14);cursor:pointer;padding:0;line-height:1}
