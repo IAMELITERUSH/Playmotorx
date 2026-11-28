@@ -54,7 +54,7 @@ function initMats(){
 
 /* ---------- geometry helpers ---------- */
 function hash(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296;}
-const ROAD_W={0:9,1:5,2:8.5,3:5,4:7.5,5:4.6,6:7,7:4.6,8:6.4,9:4.4,10:6,11:6,12:4.6,13:3.8};
+const ROAD_W_BASE={0:9,1:5,2:8.5,3:5,4:7.5,5:4.6,6:7,7:4.6,8:6.4,9:4.4,10:6,11:6,12:4.6,13:3.8},ROAD_W={};for(const k in ROAD_W_BASE)ROAD_W[k]=ROAD_W_BASE[k]*1.4;
 const ROAD_COL={0:0x3b3e43,1:0x3f4247,2:0x3d4045,3:0x404348,4:0x43464b,5:0x45484d,6:0x474a4f,7:0x474a4f,8:0x4a4d52,9:0x4a4d52,10:0x4c4f54,11:0x4e5156,12:0x505358,13:0x55585d};
 class Buf{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[];}
   v(x,y,z,nx,ny,nz,r,g,b,u,w){const k=this.p.length/3;this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(r,g,b);this.u.push(u||0,w||0);return k;}
@@ -332,6 +332,27 @@ function buildDress(cell){
   m.userData.tris=B.i.length/3;return m;
 }
 let dressBusy=0;
+let doorCool=0,doorHint=0;
+function doorTick(dt){
+  const w=M.walker;
+  if(M.inHome){doorCool=2.5;return;}
+  if(doorCool>0){doorCool-=dt;return;}
+  if(!M.onFoot||M.modalCount>0)return;
+  let best=null,bd=1e9;
+  for(const[,t]of NJ.tiles){if(!t.doors)continue;for(const d of t.doors){const dx=w.x-d.x,dz=w.z-d.z;if(Math.abs(dx)>5||Math.abs(dz)>5)continue;const dd=Math.hypot(dx,dz);if(dd<bd){bd=dd;best=d;}}}
+  if(!best)return;
+  if(bd<2.2){
+    const keys=['pizza','cafe','barber','pharm','burger','bake','groc','sushi','nail','laun'];
+    let def;
+    if(best.shop)def=M.STDEFS[keys[best.h%keys.length]];
+    else if(best.md===A.m.a3||best.md===A.m.a3b||best.md===A.m.a3s||best.md===A.m.a4)def={id:'apt2',name:'Bayonne Apartment',price:0,type:'Apartment'};
+    else def={id:'fam',name:'Bayonne Two-Family',price:0,type:'House'};
+    if(!def)return;
+    M.enterHome(def,false);
+    if(M.inHome){M.inHome.door={x:best.x,z:best.z,fx:best.fx,fz:best.fz,open:0,plz:null};M.inHome.exitGrace=.8;doorCool=2.5;
+      if(!def.store)M.toast('🚪 Welcome inside — Bayonne, NJ',2200);}
+  }else if(bd<6&&doorHint<=0){doorHint=25;M.toast('🚪 Walk up to the door to go inside',2000);}
+}
 function updateDress(px,pz){
   let built=0;
   for(const[,t]of NJ.tiles){if(!t.cells)continue;
@@ -365,7 +386,7 @@ function buildTile(key,data){
   // sidewalks first (under the asphalt)
   for(const r of data.r||[]){
     const t=r[0],fl=r[2];if(t<4||t>13||(fl&6))continue;
-    let w=ROAD_W[t]||5;if(r[1])w=Math.max(w,r[1]*3.3);
+    let w=ROAD_W[t]||5;if(r[1])w=Math.max(w,r[1]*4);
     if(t===13)continue;
     ribbon(F,polyPts(r[3]),w+(t>=8?5.2:6),.022,col(0x9b9c97,.6,.5));
   }
@@ -374,7 +395,7 @@ function buildTile(key,data){
   const roads=(data.r||[]).slice().sort((a,b)=>b[0]-a[0]);
   for(const r of roads){
     const t=r[0],ln=r[1],fl=r[2];if(fl&4)continue;
-    let w=ROAD_W[t]||5;if(ln)w=Math.max(w,ln*3.3*((fl&1)?1:1));if(!(fl&1)&&t<=3)w=Math.max(w,7);
+    let w=ROAD_W[t]||5;if(ln)w=Math.max(w,ln*4);if(!(fl&1)&&t<=3)w=Math.max(w,9);
     const y=.04+(13-t)*.0035+((fl&2)?.05:0);
     const pts=polyPts(r[3]),ys=r[4]?polyPts(r[4]):null;
     ribbon(F,pts,w,y,col(ROAD_COL[t]||0x4a4d52,0,0),ys);
@@ -414,7 +435,8 @@ function buildTile(key,data){
       col2.push({x0:x0+ox,x1:x1+ox,z0:z0+oz,z1:z1+oz,p:pts,ox,oz});
     }
   }
-  const cellsOut=[];
+  const cellsOut=[],doorsOut=[];
+  for(const[,c]of cellMap)for(const pl of c.items){const fx=Math.sin(pl.th),fz=Math.cos(pl.th),k=pl.md.d*pl.sz/2+.7;doorsOut.push({x:ox+pl.cx+fx*k,z:oz+pl.cz+fz*k,fx,fz,shop:pl.shop,md:pl.md,h:pl.wall});}
   for(const[,c]of cellMap){
     if(c.keep.i.length){const mk=new THREE.Mesh(c.keep.geo(true),matBld);mk.castShadow=true;mk.receiveShadow=true;mk.matrixAutoUpdate=false;g.add(mk);}
     if(c.swap.i.length){const ms=new THREE.Mesh(c.swap.geo(true),matBld);ms.castShadow=true;ms.receiveShadow=true;ms.matrixAutoUpdate=false;g.add(ms);c.swapMesh=ms;cellsOut.push({swap:ms,items:c.items,cx:c.cx,cz:c.cz,dress:null});}
@@ -496,7 +518,7 @@ function buildTile(key,data){
   NJ.stats.bld+=col2.length;
   const ways=[];
   for(const r of data.r||[]){if(r[0]>11||(r[2]&6))continue;const pts=polyPts(r[3]);for(let q=0;q<pts.length;q+=2){pts[q]+=ox;pts[q+1]+=oz;}ways.push({pts,t:r[0],oneway:!!(r[2]&1)});}
-  return{key,group:g,col:col2,ways,br,cells:cellsOut};
+  return{key,group:g,col:col2,ways,br,cells:cellsOut,doors:doorsOut};
 }
 function disposeTile(t){NJ.group.remove(t.group);t.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});NJ.stats.bld-=t.col.length;}
 
@@ -774,12 +796,12 @@ function restoreOld(){
 NJ.enter=async function(){
   if(NJ.on||NJ.entering)return true;
   NJ.entering=true;
-  M.toast('Loading New Jersey…',2500);
+  M.toast('Loading MotorCities…',2500);
   initMats();
   if(!NJ.idx){
     try{
       const r=await fetch('nj/index.json');NJ.idx=await r.json();
-    }catch(e){M.toast('Could not load New Jersey map',3000);NJ.entering=false;return false;}
+    }catch(e){M.toast('Could not load the MotorCities map',3000);NJ.entering=false;return false;}
     LAT0=NJ.idx.origin[0];LON0=NJ.idx.origin[1];KX=KX0*Math.cos(LAT0*Math.PI/180);
     NJ.idxSet=new Set(NJ.idx.tiles);
     const m=NJ.idx.mask,bin=atob(m.bits),bits=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bits[i]=bin.charCodeAt(i);
@@ -804,7 +826,7 @@ NJ.enter=async function(){
   while((NJ.loading.size||NJ.tiles.size<3)&&performance.now()-t0<12000)await new Promise(r=>setTimeout(r,120));
   snapToRoad();
   NJ.ready=true;NJ.entering=false;
-  M.toast('Welcome to New Jersey — Bayonne',3500);
+  M.toast('Welcome to MotorCities — Bayonne, NJ',3500);
   return true;
 };
 NJ.exit=function(){
@@ -814,7 +836,7 @@ NJ.exit=function(){
   M.scene.remove(NJ.group);M.scene.remove(waterMesh);if(skyline)M.scene.remove(skyline);if(landmarkMesh)M.scene.remove(landmarkMesh);if(NJ.farOld){M.camera.far=NJ.farOld;M.camera.updateProjectionMatrix();}for(const c of TR.cars)M.scene.remove(c.o.root);TR.cars.length=0;
   restoreOld();restorePois();
   M.teleport(-3.6,-60,0);
-  M.toast('Back to MotorCities',2500);
+  M.toast('Back to the Classic City',2500);
 };
 function snapToRoad(){
   // find the nearest road vertex among loaded tiles and face along it
@@ -851,6 +873,7 @@ NJ.update=function(dt){NJ.dt=dt;
   waterMesh.position.x=M.P.x;waterMesh.position.z=M.P.z;
   if(NJ.frame%20===0)stream(M.P.x,M.P.z);
   if(NJ.frame%5===0)updateDress(M.P.x,M.P.z);
+  doorHint-=dt;doorTick(dt);
   trafficUpdate(Math.min(.1,NJ.dt||.033));
   if(NJ.frame%45===0)hideOld();
   if(NJ.frame%60===5)updatePoiMarkers();
