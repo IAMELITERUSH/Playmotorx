@@ -8718,7 +8718,7 @@ $x('admGo').onclick=async()=>{
 const aSay=(t,bad)=>{const e=$x('aS');e.textContent=t;e.style.color=bad?'#fca5a5':'#86efac';};
 const aLog=t=>{const e=$x('aLog');e.textContent=new Date().toLocaleTimeString()+'  '+t+'\n'+e.textContent;};
 function openAdmin(){GN.start();GN.sub('motorx2/name/+');histOpen();erFill();$x('admM').classList.add('open');aSay('');}
-$x('aClose').onclick=()=>{ADMKEY=null;$x('admM').classList.remove('open');};
+$x('aClose').onclick=()=>{ADMKEY=null;$x('admM').classList.remove('open');const h=document.getElementById('histM');if(h)h.classList.remove('open');};
 async function sendGift(to,amt,note){
   if(!ADMKEY)return aSay('Locked',true);
   amt=Math.floor(Number(amt));if(!(amt>0&&amt<=1e12))return aSay('Enter an amount from 1 to 1,000,000,000,000',true);
@@ -8950,11 +8950,18 @@ function histRender(){
   box.innerHTML=list.length?list.slice(0,histShown).map(e=>'<div style="padding:7px 0;border-bottom:1px solid #263041;font-size:13px;line-height:1.35">'+histLine(e)+'<div style="opacity:.6;font-size:11px">'+(e.ts?new Date(e.ts).toLocaleString():'unknown time')+(e.v?' · ✓ signed by owner':'')+(e.r?' · ✓ received':'')+'</div></div>').join(''):'<div style="opacity:.6;font-size:13px;padding:8px 0">Nothing here yet.</div>';
   const m=document.getElementById('hMore');if(m)m.style.display=list.length>histShown?'block':'none';
 }
-(function(){const d=document.createElement('div');d.className='sec';
-  d.innerHTML='<b>📜 History</b><div id="hCount" style="font-size:11px;opacity:.7;margin:3px 0 6px">Loading…</div>'+
+(function(){
+  const d=document.createElement('div');d.className='sec';
+  d.innerHTML='<b>📜 History</b><div style="font-size:11px;opacity:.7;margin:3px 0 6px">Everything players and the owner did to other players — saved from all time.</div><button id="hOpen" style="background:#1d4ed8">📜 Open history</button>';
+  $x('admM').querySelector('.mxb').insertBefore(d,$x('aS'));
+  const m=document.createElement('div');m.className='mxo';m.id='histM';m.style.zIndex=99999;
+  m.innerHTML='<div class="mxb" style="width:min(94vw,560px)"><h2>📜 History</h2><div id="hCount" style="font-size:11px;opacity:.7;margin:3px 0 6px">Loading…</div>'+
    '<input id="hQ" placeholder="Search a name, item or note" autocomplete="off"><select id="hWho" style="width:100%;padding:10px;margin:4px 0;border-radius:8px;background:#0a0e16;color:#fff;border:1px solid #3b4558;font-size:15px"><option value="all">Everyone</option><option value="owner">Only things the owner did</option><option value="players">Only things players did</option></select>'+
-   '<div id="hList" style="max-height:300px;overflow:auto;margin-top:4px"></div><button id="hMore" style="display:none;background:#334155;margin-top:6px">Show more</button>';
-  const box=$x('admM').querySelector('.mxb');box.insertBefore(d,$x('aS'));
+   '<div id="hList" style="max-height:52vh;overflow:auto;margin-top:4px"></div><button id="hMore" style="display:none;background:#334155;margin-top:6px">Show more</button>'+
+   '<button class="g" id="hClose" style="margin-top:10px">Close</button></div>';
+  document.body.appendChild(m);
+  $x('hOpen').onclick=()=>{m.classList.add('open');histShown=100;histRender();};
+  $x('hClose').onclick=()=>m.classList.remove('open');
   $x('hQ').addEventListener('keydown',e=>e.stopPropagation());
   $x('hQ').oninput=()=>{histQ=$x('hQ').value;histShown=100;histRender();};
   $x('hWho').onchange=()=>{histWho=$x('hWho').value;histShown=100;histRender();};
