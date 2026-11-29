@@ -4542,7 +4542,7 @@ function beamMesh(len,rad,col){
 }
 function ctlBuild(){
   if(!carObj||!carObj.root)return null;
-  if(CTL.car===carObj&&CTL.G)return CTL.G;
+  if(CTL.car===carObj&&CTL.G&&CTL.lookKey===lookStr())return CTL.G;CTL.lookKey=lookStr();
   if(CTL.G&&CTL.G.parent)CTL.G.parent.remove(CTL.G);
   const root=carObj.root,bx=localBox(root),sz=new THREE.Vector3();bx.getSize(sz);
   if(!isFinite(sz.x)||sz.x<=0)return null;
@@ -4577,6 +4577,11 @@ function ctlBuild(){
   box(W*.94,top*.14,.2,lam(0x2a2d33),cx,fy+top*.34,dz+dl*.02,cab);box(W*.94,top*.05,.28,lam(0x353941),cx,fy+top*.43,dz-.02,cab);
   const sw2=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,8,20),lam(0x15161a));sw2.position.set(cx+hw*.38,fy+top*.36,dz-dl*.16);sw2.rotation.x=1.15;cab.add(sw2);
   const card=new THREE.Mesh(new THREE.PlaneGeometry(dl*1.3,top*.62),new THREE.MeshLambertMaterial({map:doorCardTex()}));card.rotation.y=Math.PI/2;card.position.set(cx-hw*.9,fy+top*.31,dz-dl*.55);cab.add(card);
+  {const pp=mkPersonLook(lookStr(),cab),sc=1/Math.max(.5,carRoot.scale.x||1);
+    pp.g.visible=true;pp.g.scale.setScalar(sc);
+    pp.g.position.set(cx+hw*.38,fy+top*.135+.03-.9*sc,dz-dl*.62);
+    pp.legs.forEach(l=>{l.rotation.x=-Math.PI/2;});pp.arms.forEach(a=>{a.rotation.x=-1.25;});
+    CTL.driver=pp;}
   cab.visible=false;G.add(cab);
   // hood + engine bay
   const hood=new THREE.Group();hood.position.set(cx,hy,hz);box(W*.82,.05,hl,paint,0,.03,hl/2,hood);box(W*.78,.04,hl*.94,lam(0x2a2d33),0,-.02,hl/2,hood);hood.visible=false;G.add(hood);
@@ -4918,7 +4923,7 @@ function stepWalker(dt){
 }
 function walkCam(dt){
   if(inHome){homeCam(dt);return;}
-  const dist=5.2,cy=Math.cos(wpitch),sy=Math.sin(wpitch);
+  const dist=4.2,cy=Math.cos(wpitch),sy=Math.sin(wpitch);
   const hx=walker.x,hz=walker.z,hy=1.55;
   camera.position.set(hx-Math.sin(wcamY)*dist*cy,hy+dist*sy+.4,hz-Math.cos(wcamY)*dist*cy);
   camera.lookAt(hx,hy-.1,hz);
@@ -9637,7 +9642,7 @@ function v6Step(dt){
 v6Dot();
 
 
-window.MXENV={scene,P,camera,buildCar,CARS,teleport,toast,LANDMARKS,GAS,LMPTS,labelSprite,fmt,regenBoard:()=>{try{genBoard();renderBoard();}catch(e){}},carRoot,skyDome,sunMesh,moonMesh,stars,clouds,get dayF(){return dayF;},get gfxQ(){return GFX.q;},get showroom(){return showroom;},get onFoot(){return onFoot;},get inHome(){return inHome;},walker,enterHome:(p,pv)=>enterHome(p,pv),STDEFS,get modalCount(){return modalCount;},HL,ownsH:id=>ownsH(id),openGarage:()=>openGarage(),save:()=>save};
+window.MXENV={walkG,scene,P,camera,buildCar,CARS,teleport,toast,LANDMARKS,GAS,LMPTS,labelSprite,fmt,regenBoard:()=>{try{genBoard();renderBoard();}catch(e){}},carRoot,skyDome,sunMesh,moonMesh,stars,clouds,get dayF(){return dayF;},get gfxQ(){return GFX.q;},get showroom(){return showroom;},get onFoot(){return onFoot;},get inHome(){return inHome;},walker,enterHome:(p,pv)=>enterHome(p,pv),STDEFS,get modalCount(){return modalCount;},HL,ownsH:id=>ownsH(id),openGarage:()=>openGarage(),save:()=>save};
 const __gameObj={ORB,CTL,buildCar,scene,camera,renderer,hemi,sunL,moonL,carMat,setGear:g=>setGear(g),NAMES,PAY,payNetRecv,get engineOn(){return engineOn;},FL,PLANES,startFlight,endFlight,renderGarage,setGFilter:f=>{gFilter=f;},setEngine:v=>{engineOn=v;syncStart();},openMap:()=>openMap(),MAPPOIS:()=>MAPPOIS,carRoot,P,save,CARS,traffic,get gear(){return gearSel;},get active(){return active;},get board(){return board;},get rpm(){return rpmN;},get view(){return view;},
   setView:v=>{view=v;},startMission,startLevel,setMode,chooseMode,LEVELS,trySelect,input,setWeather:w=>{weather=w;},setHour:h=>{gameHour=h;timeAuto=false;},
   get paused(){return paused;},carObj:()=>carObj,openGarage,closeGarage,
