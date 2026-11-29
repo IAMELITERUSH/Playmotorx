@@ -319,21 +319,21 @@ body.inshow #shTitle{display:block}
 body.inshow #shHint2{display:block}
 body.inshow #hud,body.inshow #wheelZone,body.inshow #shifter,body.inshow .pedal,body.inshow .mirror,body.inshow #startBtn,body.inshow #sigs,body.inshow #nosB,body.inshow #shHint,body.inshow #mpHud{display:none!important}
 /* driving controls bar (minimal) */
-#ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*40);transform:translateX(-50%);bottom:calc(var(--u)*10);display:none;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*4);background:rgba(10,14,22,.42);border-radius:calc(var(--u)*16)}
+#ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*62);transform:translateX(-50%);bottom:calc(var(--u)*10);display:none;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*4);background:rgba(10,14,22,.42);border-radius:calc(var(--u)*16)}
 body.driving #ctlBar{display:flex}
 body.inhome #ctlBar,body.inshow #ctlBar{display:none!important}
 #ctlRow{display:flex;align-items:center;gap:calc(var(--u)*1)}
 body.ctlMin #ctlRow{display:none}
-.csep{width:1px;height:calc(var(--u)*16);background:rgba(255,255,255,.22);margin:0 calc(var(--u)*3)}
-#ctlBar button{width:calc(var(--u)*26);height:calc(var(--u)*24);border:0;border-radius:calc(var(--u)*8);background:transparent;color:#fff;font-size:calc(var(--u)*14);cursor:pointer;padding:0;line-height:1;opacity:.85}
+.csep{width:1px;height:calc(var(--u)*24);background:rgba(255,255,255,.22);margin:0 calc(var(--u)*3)}
+#ctlBar button{width:calc(var(--u)*38);height:calc(var(--u)*36);border:0;border-radius:calc(var(--u)*11);background:transparent;color:#fff;font-size:calc(var(--u)*21);cursor:pointer;padding:0;line-height:1;opacity:.85}
 #ctlBar button.on{background:rgba(74,222,128,.28);opacity:1}
 #ctlBar button.hi{background:rgba(96,165,250,.4);opacity:1}
-#cFold{width:calc(var(--u)*22)!important;font-size:calc(var(--u)*16)!important;color:#7dd3fc!important}
+#cFold{width:calc(var(--u)*30)!important;font-size:calc(var(--u)*24)!important;color:#7dd3fc!important}
 body.onfoot #ctlBar{display:flex}
 body.onfoot #ctlRow>*:not(#cExit),body.onfoot #cFold{display:none}
 body.flying #ctlBar{display:none!important}
-#speedo{bottom:calc(var(--u)*46)}
-body.ctlMin #speedo{bottom:calc(var(--u)*34)}
+#speedo{bottom:calc(var(--u)*58)}
+body.ctlMin #speedo{bottom:calc(var(--u)*40)}
 /* minimal top bar */
 #bExit{display:none}
 #tbIcons{background:rgba(0,0,0,.28);border-color:transparent;height:calc(var(--u)*28)}
