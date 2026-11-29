@@ -318,15 +318,28 @@ body.inshow #shTitle{display:block}
 #shHint2{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(var(--u)*30);display:none;font-size:calc(var(--u)*10.5);opacity:.7;pointer-events:none;text-shadow:0 1px 4px #000}
 body.inshow #shHint2{display:block}
 body.inshow #hud,body.inshow #wheelZone,body.inshow #shifter,body.inshow .pedal,body.inshow .mirror,body.inshow #startBtn,body.inshow #sigs,body.inshow #nosB,body.inshow #shHint,body.inshow #mpHud{display:none!important}
-/* driving controls bar */
-#ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*42);transform:translateX(-50%);bottom:calc(var(--u)*11);display:none;gap:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*5);background:rgba(10,14,22,.72);border:1px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*16);align-items:center}
+/* driving controls bar (minimal) */
+#ctlBar{position:fixed;z-index:4;left:calc(50% + var(--u)*40);transform:translateX(-50%);bottom:calc(var(--u)*10);display:none;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*4);background:rgba(10,14,22,.42);border-radius:calc(var(--u)*16)}
 body.driving #ctlBar{display:flex}
-body.onfoot #ctlBar,body.inhome #ctlBar,body.inshow #ctlBar{display:none!important}
-#ctlBar button{position:relative;width:calc(var(--u)*30);height:calc(var(--u)*26);border-radius:calc(var(--u)*8);border:1px solid rgba(255,255,255,.14);background:#161b26;color:#fff;font-size:calc(var(--u)*14);cursor:pointer;padding:0;line-height:1}
-#ctlBar button.on{background:#14532d;border-color:#4ade80}
-#ctlBar button.hi{background:#1e3a8a;border-color:#60a5fa}
-#ctlBar button small{position:absolute;right:1px;bottom:0;font-size:calc(var(--u)*7);font-weight:800;opacity:.9}
-#speedo{bottom:calc(var(--u)*52)}
+body.inhome #ctlBar,body.inshow #ctlBar{display:none!important}
+#ctlRow{display:flex;align-items:center;gap:calc(var(--u)*1)}
+body.ctlMin #ctlRow{display:none}
+.csep{width:1px;height:calc(var(--u)*16);background:rgba(255,255,255,.22);margin:0 calc(var(--u)*3)}
+#ctlBar button{width:calc(var(--u)*26);height:calc(var(--u)*24);border:0;border-radius:calc(var(--u)*8);background:transparent;color:#fff;font-size:calc(var(--u)*14);cursor:pointer;padding:0;line-height:1;opacity:.85}
+#ctlBar button.on{background:rgba(74,222,128,.28);opacity:1}
+#ctlBar button.hi{background:rgba(96,165,250,.4);opacity:1}
+#cFold{width:calc(var(--u)*22)!important;font-size:calc(var(--u)*16)!important;color:#7dd3fc!important}
+body.onfoot #ctlBar{display:flex}
+body.onfoot #ctlRow>*:not(#cExit),body.onfoot #cFold{display:none}
+body.flying #ctlBar{display:none!important}
+#speedo{bottom:calc(var(--u)*46)}
+body.ctlMin #speedo{bottom:calc(var(--u)*34)}
+/* minimal top bar */
+#bExit{display:none}
+#tbIcons{background:rgba(0,0,0,.28);border-color:transparent;height:calc(var(--u)*28)}
+#tbIcons .ib{width:calc(var(--u)*28);height:calc(var(--u)*26);font-size:calc(var(--u)*14);opacity:.9}
+#coins{height:calc(var(--u)*28);font-size:calc(var(--u)*14);background:rgba(0,0,0,.3);border-color:transparent}
+#bSport{width:calc(var(--u)*28);height:calc(var(--u)*28);font-size:calc(var(--u)*14);background:rgba(0,0,0,.3);border-color:transparent}
 
 /* modals */
 .modal{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.35)}
@@ -576,14 +589,18 @@ input[type=range]{width:calc(var(--u)*220)}
 <div id="shHint2">Drag to look around · pinch or scroll to zoom · two fingers to move</div>
 <div id="shArrows"><button id="shPrev">‹</button><button id="shReset" title="Reset view" style="font-size:calc(var(--u)*16)">⟲</button><button id="shNext">›</button></div>
 <div id="ctlBar">
-  <button id="cLight" title="Headlights: off / low / high">💡</button>
-  <button id="cHaz" title="Hazard lights">⚠️</button>
-  <button id="cDoor" title="Driver door">🚪</button>
-  <button id="cHood" title="Hood">🔧</button>
-  <button id="cTrunk" title="Trunk">🧳</button>
-  <button id="cWin" title="Windows">🪟</button>
-  <button id="cWipe" title="Wipers">🌧</button>
-  <button id="cDrink" title="Take a sip">🥤</button>
+  <div id="ctlRow">
+    <span class="csep"></span>
+    <button id="cLow" title="Low beams">💡</button>
+    <button id="cHigh" title="High beams">🔆</button>
+    <span class="csep"></span>
+    <button id="cDoor" title="Driver door">🚪</button>
+    <button id="cHood" title="Hood / engine">🔧</button>
+    <button id="cTrunk" title="Trunk">🧳</button>
+    <span class="csep"></span>
+    <button id="cExit" title="Get out / in">🚶</button>
+  </div>
+  <button id="cFold" title="Hide / show controls">›</button>
 </div>
 <div class="modal" id="garage">
   <div class="panel" id="gList"><h2>🚗 Garage &amp; Dealer</h2><div id="gFilters" class="row" style="margin:0 0 8px"></div><div id="gItems"></div></div>
@@ -4305,7 +4322,7 @@ function showroomKeep(){
   $('shReset').onclick=gvReset;
 }
 function showroomOn(v){
-  if(v){CTL.door=CTL.hood=CTL.trunk=0;CTL.doorT=CTL.hoodT=CTL.trunkT=0;if(CTL.P.door){CTL.P.door.visible=CTL.P.hood.visible=CTL.P.trunk.visible=false;}}
+  if(v){CTL.door=CTL.hood=CTL.trunk=0;CTL.light=0;CTL.doorT=CTL.hoodT=CTL.trunkT=0;}
   showroom.visible=v;document.body.classList.toggle('inshow',v);
   if(v&&!showHidden.length){scene.children.forEach(o=>{if(o===showroom||o===carRoot||o.isLight||o.isCamera||!o.visible)return;o.visible=false;showHidden.push(o);});}
   else if(!v){showHidden.forEach(o=>{o.visible=true;});showHidden=[];}
@@ -4461,68 +4478,154 @@ $('chMode').onclick=showMenu;
 const lwv=new THREE.Vector3();
 function lw(i,j,o,u,v){lwv.set(u,0,v).applyMatrix4(mkCtx(i,j,o).bm);return{x:lwv.x,z:lwv.z};}
 
-/* ---------- driving controls bar: lights, hazards, doors, hood, trunk, windows, wipers, drink ---------- */
-const CTL={light:0,hz:0,door:0,hood:0,trunk:0,win:0,wipe:0,doorT:0,hoodT:0,trunkT:0,winT:0,car:null,P:{},sip:0,spots:null};
+/* ---------- driving controls: signals, beams, door, hood (engine), trunk, get out ---------- */
+const CTL={light:0,door:0,hood:0,trunk:0,doorT:0,hoodT:0,trunkT:0,car:null,G:null,wheelFor:null,spots:null,n:0};
 function ctlSpots(){
   if(CTL.spots)return CTL.spots;
-  const mk=(ang,dist,pos)=>{const s=new THREE.SpotLight(0xfff0d0,0,dist,ang,.55,1.1);s.position.set(0,.75,1.8);const tg=new THREE.Object3D();tg.position.set(pos,.3,26);carRoot.add(s,tg);s.target=tg;return s;};
-  CTL.spots={low:mk(.62,60,0),high:mk(.34,130,0)};return CTL.spots;
+  const mk=(ang,dist)=>{const s=new THREE.SpotLight(0xfff0d0,0,dist,ang,.55,1.1);const tg=new THREE.Object3D();carRoot.add(s,tg);s.target=tg;return{s,tg};};
+  CTL.spots={low:mk(.62,70),high:mk(.34,140)};return CTL.spots;
 }
-function ctlPanels(){
-  if(!carObj||!carObj.root||!carObj.B)return null;
-  if(CTL.car===carObj&&CTL.P.door)return CTL.P;
-  for(const k of['door','hood','trunk']){const o=CTL.P[k];if(o&&o.parent)o.parent.remove(o);}
-  const B=carObj.B,paint=new THREE.MeshLambertMaterial({color:curColor||'#c1121f',side:THREE.DoubleSide}),dark=new THREE.MeshLambertMaterial({color:0x101216,side:THREE.DoubleSide});
-  const box=(w,h,d,ox,oy,oz)=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),paint);m.position.set(ox,oy,oz);g.add(m);return g;};
-  const top=B.y+B.H/2;
-  // driver door (left, hinged at the front edge)
-  const dr=new THREE.Group();const dl=B.cabL*.62;dr.position.set(B.W/2*.97,B.y+B.H*.02,B.cabZ+B.cabL*.30);
-  {const m=new THREE.Mesh(new THREE.BoxGeometry(.07,B.H*.62,dl),paint);m.position.set(0,0,-dl/2);dr.add(m);}
-  // hood and trunk lids
-  const hd=new THREE.Group();hd.position.set(0,top-B.H*.16,B.cabZ+B.cabL/2+.1);{const L=Math.max(.8,B.L/2-B.cabZ-B.cabL/2-.2);const m=new THREE.Mesh(new THREE.BoxGeometry(B.W*.78,.06,L),paint);m.position.set(0,0,L/2);hd.add(m);hd.userData.L=L;}
-  const tk=new THREE.Group();tk.position.set(0,top-B.H*.12,B.cabZ-B.cabL/2-.1);{const L=Math.max(.7,B.cabZ-B.cabL/2+B.L/2-.2);const m=new THREE.Mesh(new THREE.BoxGeometry(B.W*.74,.06,L),paint);m.position.set(0,0,-L/2);tk.add(m);}
-  for(const o of[dr,hd,tk]){o.visible=false;carObj.root.add(o);}
-  CTL.P={door:dr,hood:hd,trunk:tk};CTL.car=carObj;return CTL.P;
+const _glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,235,1)');g.addColorStop(.25,'rgba(255,244,200,.7)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+function localBox(root){
+  root.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),m=new THREE.Matrix4(),box=new THREE.Box3(),v=new THREE.Vector3();
+  root.traverse(o=>{
+    if(!o.isMesh||o.userData.ctl||!o.geometry)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    const b=o.geometry.boundingBox;m.multiplyMatrices(inv,o.matrixWorld);
+    for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(m);box.expandByPoint(v);}
+  });
+  return box;
+}
+function beamMesh(len,rad,col){
+  const g=new THREE.CylinderGeometry(.08,rad,len,20,1,true);g.rotateX(Math.PI/2);g.translate(0,0,len/2);
+  const n=g.attributes.position.count,c=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const z=g.attributes.position.getZ(i)/len,f=Math.pow(1-z,1.6);c[i*3]=col[0]*f;c[i*3+1]=col[1]*f;c[i*3+2]=col[2]*f;}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+}
+function ctlBuild(){
+  if(!carObj||!carObj.root)return null;
+  if(CTL.car===carObj&&CTL.G)return CTL.G;
+  if(CTL.G&&CTL.G.parent)CTL.G.parent.remove(CTL.G);
+  const root=carObj.root,bx=localBox(root),sz=new THREE.Vector3();bx.getSize(sz);
+  if(!isFinite(sz.x)||sz.x<=0)return null;
+  const hw=sz.x/2*.93,cx=(bx.max.x+bx.min.x)/2,zr=bx.min.z,zf=bx.max.z,L=zf-zr,top=bx.max.y,W=hw*2;
+  const G=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:curColor||'#c1121f',metalness:.2,roughness:.35,envMap:carMat.envMap,side:THREE.DoubleSide});
+  const dark=new THREE.MeshLambertMaterial({color:0x0c0e12}),glass=new THREE.MeshStandardMaterial({color:0x1b2733,metalness:.6,roughness:.12,envMap:carMat.envMap,transparent:true,opacity:.85});
+  const lam=(c)=>new THREE.MeshLambertMaterial({color:c}),std=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,envMap:carMat.envMap});
+  const box=(w,h,d,mat,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(p||G).add(m);return m;};
+  const cyl=(r,h,mat,x,y,z,p,rx)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;(p||G).add(m);return m;};
+  // ----- driver door (left side): hinged at the front, swings out; dark opening + seat behind it
+  const dz=zr+L*.585,dl=L*.23,dh=top*.38,dy=top*.34;
+  const door=new THREE.Group();door.position.set(cx+hw*.98,dy,dz);
+  box(.07,dh,dl,paint,0,0,-dl/2,door);box(.075,dh*.42,dl*.84,glass,0,dh*.27,-dl/2,door);box(.09,.05,.22,dark,.0,-dh*.05,-dl*.78,door);
+  door.visible=false;G.add(door);
+  const open=new THREE.Group();open.position.set(cx+hw*.9,dy,dz);
+  box(.1,dh,dl,dark,0,0,-dl/2,open);box(.18,dh*.9,dl*.55,lam(0x2a2c32),-.34,0,-dl*.62,open);box(.12,dh*.5,dl*.5,lam(0x3a3d44),-.18,dh*.3,-dl*.74,open);
+  open.visible=false;G.add(open);
+  // ----- hood + engine bay
+  const hy=top*.5,hz=zr+L*.64,hl=L*.31;
+  const hood=new THREE.Group();hood.position.set(cx,hy,hz);box(W*.82,.05,hl,paint,0,0,hl/2,hood);hood.visible=false;G.add(hood);
+  const eng=new THREE.Group();eng.position.set(cx,hy-.02,hz);
+  box(W*.84,.05,hl,dark,0,0,hl/2,eng);
+  box(W*.5,.26,hl*.5,std(0x6b7078,.8,.35),0,.15,hl*.52,eng);                         // block
+  box(W*.46,.1,hl*.46,std(0x1a1c20,.4,.5),0,.32,hl*.52,eng);                        // intake manifold
+  for(let i=0;i<4;i++)cyl(.045,.12,std(0xc62828,.3,.4),(-.21+i*.14)*W/1.0*.78,.4,hl*.52,eng);   // coil / spark caps
+  cyl(.12,.05,std(0xb0b5bd,.9,.25),-W*.33,.12,hl*.9,eng,Math.PI/2);cyl(.09,.05,std(0xb0b5bd,.9,.25),-W*.2,.12,hl*.9,eng,Math.PI/2);  // pulleys
+  box(.24,.17,.17,lam(0x17181c),W*.31,.1,hl*.2,eng);box(.04,.03,.04,lam(0xd32f2f),W*.31-.07,.2,hl*.2,eng);box(.04,.03,.04,lam(0x1e88e5),W*.31+.07,.2,hl*.2,eng); // battery
+  box(.16,.2,.1,new THREE.MeshLambertMaterial({color:0x5aa9ff,transparent:true,opacity:.7}),-W*.33,.12,hl*.2,eng);     // coolant
+  box(.3,.12,.12,lam(0xe0a800),W*.2,.1,hl*.9,eng);                                  // oil cap area
+  eng.visible=false;G.add(eng);
+  // ----- trunk lid + cargo
+  const ty=top*.52,tz=zr+L*.27,tl=L*.25;
+  const trunk=new THREE.Group();trunk.position.set(cx,ty,tz);box(W*.78,.05,tl,paint,0,0,-tl/2,trunk);trunk.visible=false;G.add(trunk);
+  const cargo=new THREE.Group();cargo.position.set(cx,ty-.02,tz);
+  box(W*.8,.05,tl,dark,0,0,-tl/2,cargo);box(.62,.3,.42,lam(0x8d6e4b),-.25,.18,-tl*.45,cargo);box(.42,.24,.3,lam(0x2b5aa8),.28,.15,-tl*.4,cargo);cyl(.26,.12,lam(0x15161a),0,.1,-tl*.82,cargo);
+  cargo.visible=false;G.add(cargo);
+  // ----- headlights: glows + beam cones
+  const ly=top*.36,lx=hw*.62,lz=zf-.1;
+  const glows=[],low=[],high=[];
+  for(const s of[-1,1]){
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:_glowTex,color:0xffffff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.scale.set(1.5,1.5,1);sp.position.set(cx+s*lx,ly,lz+.1);sp.visible=false;sp.userData.ctl=1;G.add(sp);glows.push(sp);
+    const b1=beamMesh(16,3.4,[.95,.9,.7]);b1.position.set(cx+s*lx,ly,lz);b1.rotation.x=.07;b1.visible=false;G.add(b1);low.push(b1);
+    const b2=beamMesh(38,2.6,[.9,.92,1]);b2.position.set(cx+s*lx*.9,ly,lz);b2.rotation.x=.012;b2.visible=false;G.add(b2);high.push(b2);
+  }
+  G.traverse(o=>{o.userData.ctl=1;if(o.isMesh)o.castShadow=false;});
+  G.userData={door,open,hood,eng,trunk,cargo,glows,low,high,lz,ly,zf};
+  root.add(G);CTL.G=G;CTL.car=carObj;return G;
 }
 function ctlStep(dt){
-  document.body.classList.toggle('driving',!!(started&&!onFoot&&!inHome&&!garageOpen&&!(FL&&FL.on)));
-  if((CTL.n=(CTL.n||0)+1)%20===0)ctlUi();
+  const drv=!!(started&&!onFoot&&!inHome&&!garageOpen&&!(FL&&FL.on));
+  document.body.classList.toggle('driving',drv||(started&&onFoot&&!inHome&&!garageOpen));
+  if((CTL.n=(CTL.n+1)%20)===0)ctlUi();
+  wheelSync();
   if(!carObj)return;
-  const sp=ctlSpots(),day=window.__dayF!==undefined?window.__dayF:dayF;
-  const target=CTL.light===0?0:CTL.light,dark=1-Math.min(1,day);
-  sp.low.intensity=CTL.light>=1?(.9+1.6*dark):0;sp.high.intensity=CTL.light===2?(1.2+2.4*dark):0;
-  sp.low.visible=CTL.light>=1;sp.high.visible=CTL.light===2;
-  headMat.color.setHex(CTL.light===0?0xc9cfd6:CTL.light===1?0xfff6d0:0xffffff);
-  const k=Math.min(1,dt*5);
-  CTL.doorT+=((CTL.door?1:0)-CTL.doorT)*k;CTL.hoodT+=((CTL.hood?1:0)-CTL.hoodT)*k;CTL.trunkT+=((CTL.trunk?1:0)-CTL.trunkT)*k;CTL.winT+=((CTL.win?1:0)-CTL.winT)*k;
-  const any=CTL.doorT>.01||CTL.hoodT>.01||CTL.trunkT>.01||CTL.door||CTL.hood||CTL.trunk;
-  if(any){const P2=ctlPanels();if(P2){
-    P2.door.visible=CTL.doorT>.01;P2.door.rotation.y=CTL.doorT*1.1;
-    P2.hood.visible=CTL.hoodT>.01;P2.hood.rotation.x=-CTL.hoodT*.85;
-    P2.trunk.visible=CTL.trunkT>.01;P2.trunk.rotation.x=CTL.trunkT*.9;
-  }}
-  // moving with a door/hood/trunk open: they slam shut over ~20 mph
+  const day=typeof dayF==='number'?dayF:1,dark=1-Math.min(1,day);
+  const sp=ctlSpots(),G=(CTL.light||CTL.doorT>.01||CTL.hoodT>.01||CTL.trunkT>.01||CTL.door||CTL.hood||CTL.trunk)?ctlBuild():(CTL.car===carObj?CTL.G:null);
+  const lz=G?G.userData.zf:2;
+  sp.low.s.position.set(0,.8,lz-.4);sp.low.tg.position.set(0,0,lz+22);sp.high.s.position.set(0,.8,lz-.4);sp.high.tg.position.set(0,.1,lz+50);
+  sp.low.s.intensity=CTL.light>=1?(1.2+2.4*dark):0;sp.high.s.intensity=CTL.light===2?(1.6+3.2*dark):0;
+  sp.low.s.visible=CTL.light>=1;sp.high.s.visible=CTL.light===2;
+  headMat.color.setHex(CTL.light===0?0xc9cfd6:0xffffff);
+  const k=Math.min(1,dt*6);
+  CTL.doorT+=((CTL.door?1:0)-CTL.doorT)*k;CTL.hoodT+=((CTL.hood?1:0)-CTL.hoodT)*k;CTL.trunkT+=((CTL.trunk?1:0)-CTL.trunkT)*k;
+  if(G){const u=G.userData,op=.28+.55*dark;
+    u.door.visible=CTL.doorT>.02;u.door.rotation.y=-CTL.doorT*1.05;u.open.visible=CTL.doorT>.15;
+    u.hood.visible=CTL.hoodT>.02;u.hood.rotation.x=-CTL.hoodT*.95;u.eng.visible=CTL.hoodT>.2;
+    u.trunk.visible=CTL.trunkT>.02;u.trunk.rotation.x=CTL.trunkT*.95;u.cargo.visible=CTL.trunkT>.2;
+    for(const g of u.glows){g.visible=CTL.light>0;g.material.opacity=.7+.3*dark;g.scale.setScalar(CTL.light===2?2.1:1.5);}
+    for(const b of u.low){b.visible=CTL.light>=1;b.material.opacity=op;}
+    for(const b of u.high){b.visible=CTL.light===2;b.material.opacity=op;}
+  }
   const mph=Math.abs(vfNow())*2.237;
   if((CTL.door||CTL.hood||CTL.trunk)&&mph>18){CTL.door=CTL.hood=CTL.trunk=0;ctlUi();toast('Doors, hood and trunk closed automatically',1600);}
-  CTL.sip=Math.max(0,CTL.sip-dt);
 }
 function ctlUi(){
-  const on=(id,v,cls)=>{const b=$(id);if(b)b.classList.toggle(cls||'on',!!v);};
-  on('cLight',CTL.light===1);on('cLight',CTL.light===2,'hi');if(CTL.light!==1)$('cLight').classList.remove('on');if(CTL.light!==2)$('cLight').classList.remove('hi');
-  $('cLight').innerHTML='💡'+(CTL.light?'<small>'+(CTL.light===1?'LO':'HI')+'</small>':'');
-  on('cHaz',sigH);on('cDoor',CTL.door);on('cHood',CTL.hood);on('cTrunk',CTL.trunk);on('cWin',CTL.win);on('cWipe',CTL.wipe);
+  const set=(id,v,cls)=>{const b=$(id);if(b)b.classList.toggle(cls||'on',!!v);};
+  set('cLow',CTL.light>=1);set('cHigh',CTL.light===2,'hi');set('cDoor',CTL.door);set('cHood',CTL.hood);set('cTrunk',CTL.trunk);
+  const ex=$('bExit');if(ex&&$('cExit'))$('cExit').textContent=ex.textContent;
 }
 {
-  const need=()=>{if(!started||onFoot||inHome)return false;return true;};
-  const say=(m)=>toast(m,1400);
-  $('cLight').onclick=()=>{if(!need())return;CTL.light=(CTL.light+1)%3;ctlUi();say(['💡 Headlights off','💡 Low beams','💡 High beams'][CTL.light]);};
-  $('cHaz').onclick=()=>{if(!need())return;setSig('H');ctlUi();};
-  $('cDoor').onclick=()=>{if(!need())return;if(Math.abs(vfNow())>2.5){say('Stop the car first');return;}CTL.door^=1;ctlUi();say(CTL.door?'🚪 Driver door open':'🚪 Door closed');};
-  $('cHood').onclick=()=>{if(!need())return;if(Math.abs(vfNow())>2.5){say('Stop the car first');return;}CTL.hood^=1;ctlUi();say(CTL.hood?'🔧 Hood open':'🔧 Hood closed');};
-  $('cTrunk').onclick=()=>{if(!need())return;if(Math.abs(vfNow())>2.5){say('Stop the car first');return;}CTL.trunk^=1;ctlUi();say(CTL.trunk?'🧳 Trunk open':'🧳 Trunk closed');};
-  $('cWin').onclick=()=>{if(!need())return;CTL.win^=1;ctlUi();say(CTL.win?'🪟 Windows down':'🪟 Windows up');};
-  $('cWipe').onclick=()=>{if(!need())return;CTL.wipe^=1;ctlUi();say(CTL.wipe?'🌧 Wipers on':'🌧 Wipers off');};
-  $('cDrink').onclick=()=>{if(!need())return;if(CTL.sip>0)return;CTL.sip=4;say(['🥤 Ahh, refreshing!','🥤 Nice and cold','🥤 Sip… keep your eyes on the road'][Math.floor(Math.random()*3)]);};
+  const need=()=>started&&!onFoot&&!inHome;
+  const say=m=>toast(m,1300),still=()=>{if(Math.abs(vfNow())>2.5){say('Stop the car first');return false;}return true;};
+  $('cLow').onclick=()=>{if(!need())return;CTL.light=CTL.light>=1?0:1;ctlUi();say(CTL.light?'💡 Low beams on':'💡 Lights off');};
+  $('cHigh').onclick=()=>{if(!need())return;CTL.light=CTL.light===2?1:2;ctlUi();say(CTL.light===2?'🔆 High beams on':'💡 Low beams');};
+  $('cDoor').onclick=()=>{if(!need()||!still())return;CTL.door^=1;ctlUi();};
+  $('cHood').onclick=()=>{if(!need()||!still())return;CTL.hood^=1;ctlUi();};
+  $('cTrunk').onclick=()=>{if(!need()||!still())return;CTL.trunk^=1;ctlUi();};
+  $('cExit').onclick=()=>{$('bExit').click();};
+    let fold=false;try{fold=localStorage.getItem('mx_ctlfold')==='1';}catch(e){}
+  const apply=()=>{document.body.classList.toggle('ctlMin',fold);$('cFold').textContent=fold?'‹':'›';try{localStorage.setItem('mx_ctlfold',fold?'1':'0');}catch(e){}};
+  $('cFold').onclick=()=>{fold=!fold;apply();};apply();
+}
+/* ---------- steering wheel that matches the car ---------- */
+const WHEEL_KIND={hatch:'round',mini:'round',sedan:'sedan',coupe:'sedan',wagon:'sedan',suv:'truck',minivan:'truck',pickup:'truck',sports:'flat',super:'flat',hyper:'flat',cyber:'yoke'};
+function wheelSvg(kind,acc){
+  const rim='#17181c',tex='#3b3f48';
+  const marker='<rect x="95" y="8" width="10" height="22" rx="3" fill="'+acc+'"/>';
+  if(kind==='flat')return '<path d="M40 150 A84 84 0 1 1 160 150 Q152 172 128 172 L72 172 Q48 172 40 150 Z" fill="none" stroke="'+rim+'" stroke-width="20" stroke-linejoin="round"/>'
+    +'<path d="M40 150 A84 84 0 1 1 160 150 Q152 172 128 172 L72 172 Q48 172 40 150 Z" fill="none" stroke="#454952" stroke-width="12" stroke-dasharray="2 4" stroke-linejoin="round"/>'
+    +'<path d="M16 108 L78 100 L80 118 L16 124 Z M184 108 L122 100 L120 118 L184 124 Z" fill="#1d1f24" stroke="#555" stroke-width="2"/>'
+    +'<rect x="70" y="84" width="60" height="50" rx="14" fill="#23262c" stroke="#777" stroke-width="3"/><circle cx="100" cy="109" r="11" fill="'+acc+'"/>'
+    +'<g fill="'+acc+'"><circle cx="64" cy="26" r="4"/><circle cx="80" cy="20" r="4"/><circle cx="100" cy="17" r="4" fill="#fff"/><circle cx="120" cy="20" r="4"/><circle cx="136" cy="26" r="4"/></g>';
+  if(kind==='truck')return '<circle cx="100" cy="100" r="82" fill="none" stroke="'+rim+'" stroke-width="26"/><circle cx="100" cy="100" r="82" fill="none" stroke="'+tex+'" stroke-width="18" stroke-dasharray="2 5"/>'
+    +'<path d="M18 94 L76 94 L76 116 L18 116 Z M182 94 L124 94 L124 116 L182 116 Z M88 124 L112 124 L112 184 L88 184 Z M90 22 L110 22 L110 76 L90 76 Z" fill="#202328" stroke="#555" stroke-width="2"/>'
+    +'<circle cx="100" cy="105" r="30" fill="#2b2f37" stroke="#8a8f99" stroke-width="4"/><path d="M82 105 L100 90 L118 105 L100 120 Z" fill="#9aa0aa"/>'+marker;
+  if(kind==='yoke')return '<path d="M46 56 Q22 62 22 100 L24 136 Q28 170 66 172 L134 172 Q172 170 176 136 L178 100 Q178 62 154 56" fill="none" stroke="'+rim+'" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="M46 56 Q22 62 22 100 L24 136 Q28 170 66 172 L134 172 Q172 170 176 136 L178 100 Q178 62 154 56" fill="none" stroke="#3b3f48" stroke-width="14" stroke-dasharray="2 5" stroke-linecap="round"/>'
+    +'<path d="M46 56 L86 64 M154 56 L114 64" stroke="#23262c" stroke-width="16" stroke-linecap="round"/><rect x="78" y="82" width="44" height="52" rx="12" fill="#23262c" stroke="#777" stroke-width="3"/><circle cx="100" cy="108" r="8" fill="'+acc+'"/>';
+  const thin=kind==='round'?15:19;
+  return '<circle cx="100" cy="100" r="88" fill="none" stroke="'+rim+'" stroke-width="'+thin+'"/><circle cx="100" cy="100" r="88" fill="none" stroke="'+tex+'" stroke-width="'+(thin-6)+'" stroke-dasharray="3 5"/>'
+    +'<path d="M14 104 L80 108 L82 124 L14 118 Z M186 104 L120 108 L118 124 L186 118 Z M92 120 L108 120 L112 188 L88 188 Z" fill="#23262c" stroke="#555" stroke-width="2"/>'
+    +'<circle cx="100" cy="106" r="'+(kind==='round'?24:28)+'" fill="#2b2f37" stroke="#8a8f99" stroke-width="3"/><circle cx="100" cy="106" r="12" fill="'+(kind==='round'?acc:'#555')+'"/>'
+    +(kind==='sedan'?'<rect x="34" y="104" width="14" height="8" rx="2" fill="#6b7078"/><rect x="152" y="104" width="14" height="8" rx="2" fill="#6b7078"/>':'')+marker;
+}
+function wheelSync(){
+  const id=curSpec&&curSpec.id,key=id+'|'+curColor;
+  if(CTL.wheelFor===key)return;CTL.wheelFor=key;
+  const kind=WHEEL_KIND[curSpec.body]||'sedan';
+  $('wheelImg').innerHTML=wheelSvg(kind,(curSpec.body==='super'||curSpec.body==='hyper'||curSpec.body==='sports'||curSpec.body==='cyber')?'#ef4444':(curColor||'#ef4444'));
 }
 let sigL=false,sigR=false,sigH=false,blinkT=0,blinkOn=false,sigAcc=0;
 function setSig(k){
