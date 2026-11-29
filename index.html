@@ -598,6 +598,7 @@ input[type=range]{width:calc(var(--u)*220)}
     <button id="cHood" title="Hood / engine">🔧</button>
     <button id="cTrunk" title="Trunk">🧳</button>
     <span class="csep"></span>
+    <button id="cCam" title="Change camera / look around">🎥</button>
     <button id="cExit" title="Get out / in">🚶</button>
   </div>
   <button id="cFold" title="Hide / show controls">›</button>
@@ -3568,8 +3569,8 @@ addEventListener('keyup',e=>{const k=e.code;
 addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')input.keys.run=0;});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
-function toggleView(){view=view==='chase'?'cockpit':'chase';updateViewButtons();}
-function updateViewButtons(){$('vChase').classList.toggle('on',view==='chase');$('vCock').classList.toggle('on',view==='cockpit');}
+function toggleView(){CTL.prevView=null;view=view==='chase'?'cockpit':view==='cockpit'?'free':'chase';if(view==='free'){ORB.yaw=ORB.ty=Math.PI;ORB.pitch=ORB.tp=.3;ORB.r=ORB.tr=7.4;ORB.tween=false;toast('🎥 Free look — drag to look around, pinch to zoom, 👁 to switch view',2600);}updateViewButtons();}
+function updateViewButtons(){$('vChase').classList.toggle('on',view==='chase');$('vCock').classList.toggle('on',view==='cockpit');const cc=$('cCam');if(cc)cc.classList.toggle('on',view==='free');}
 
 /* ============ collisions ============ */
 function pointBlocked(x,z){
@@ -3875,7 +3876,8 @@ function stepPlayer(dt){
   fx=Math.sin(P.h);fz=Math.cos(P.h);const rx=-fz,rz=fx;
   const vf0=P.vx*fx+P.vz*fz;vf=vf0;let vl=P.vx*rx+P.vz*rz;
   const fuelOK=save.fuel>.0005&&engineOn;
-  const thr=fuelOK?input.gas:0,brk=input.brake;mpBrk=brk;mpSteer=steerAng;
+  const ctlOpen=CTL.door||CTL.hood||CTL.trunk;if(ctlOpen&&input.gas>.3&&performance.now()-CTL.warnT>2200){CTL.warnT=performance.now();toast('🚫 '+ctlBlockWhy()+' before you drive',1800);}
+  const thr=(fuelOK&&!ctlOpen)?input.gas:0,brk=input.brake;mpBrk=brk;mpSteer=steerAng;
   // gearbox sim
   const ev=spec.snd==='ev',GF=[.16,.3,.45,.61,.79,1];
   let target;
@@ -4142,12 +4144,23 @@ function updateCamera(dt){
   }else{
     if(document.body.classList.contains('cockv')){document.body.classList.remove('cockv');[mirL,mirR,mirC].forEach(m=>m.mesh.visible=true);}
     carObj.root.visible=true;if(carObj.interior)carObj.interior.group.visible=false;if(carObj.setCockpit)carObj.setCockpit(false);if(camera.near!==.3){camera.near=.3;camera.updateProjectionMatrix();}
+    if(view==='free'){orbitCam(dt);}else{
     camAng+=angDiff(camAng,P.h)*(1-Math.exp(-4.5*dt));
     const dist=7.4+sp*.03;
     camera.position.set(P.x-Math.sin(camAng)*dist,3.1+sp*.01,P.z-Math.cos(camAng)*dist);
     camera.lookAt(P.x+Math.sin(camAng)*9,-.9,P.z+Math.cos(camAng)*9);
-    const fov=62+Math.min(sp/60,1)*12;if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
+    const fov=62+Math.min(sp/60,1)*12;if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}}
   }
+}
+function orbitCam(dt){
+  const O=ORB,k=1-Math.exp(-6*dt);
+  if(O.tween&&!O.drag){O.yaw+=angDiff(O.yaw,O.ty)*k;O.pitch+=(O.tp-O.pitch)*k;O.r+=(O.tr-O.r)*k;
+    if(Math.abs(angDiff(O.yaw,O.ty))<.01&&Math.abs(O.tp-O.pitch)<.01&&Math.abs(O.tr-O.r)<.05)O.tween=false;}
+  camAng=P.h;
+  const az=P.h+O.yaw,cp=Math.cos(O.pitch),R=O.r,hy=.85;
+  camera.position.set(P.x+Math.sin(az)*cp*R,Math.max(.4,hy+Math.sin(O.pitch)*R),P.z+Math.cos(az)*cp*R);
+  camera.lookAt(P.x,hy,P.z);
+  if(Math.abs(camera.fov-56)>.05){camera.fov=56;camera.updateProjectionMatrix();}
 }
 function aimMirror(m,lx,ly,lz,tx,ty,tz){
   carRoot.updateMatrixWorld(true);
@@ -4479,7 +4492,30 @@ const lwv=new THREE.Vector3();
 function lw(i,j,o,u,v){lwv.set(u,0,v).applyMatrix4(mkCtx(i,j,o).bm);return{x:lwv.x,z:lwv.z};}
 
 /* ---------- driving controls: signals, beams, door, hood (engine), trunk, get out ---------- */
-const CTL={light:0,door:0,hood:0,trunk:0,doorT:0,hoodT:0,trunkT:0,car:null,G:null,wheelFor:null,spots:null,n:0};
+const CTL={light:0,door:0,hood:0,trunk:0,doorT:0,hoodT:0,trunkT:0,car:null,G:null,wheelFor:null,spots:null,n:0,prevView:null,exiting:0,warnT:0};
+CTL.U={inv:{value:new THREE.Matrix4()},min:{value:[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]},max:{value:[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]},on:{value:new THREE.Vector3()}};
+const ORB={yaw:Math.PI,pitch:.3,r:7.4,ty:Math.PI,tp:.3,tr:7.4,tween:false,drag:false,ptr:new Map()};
+function ctlPatch(root){
+  root.traverse(o=>{
+    if(!o.isMesh||o.userData.ctl)return;
+    for(const m of(Array.isArray(o.material)?o.material:[o.material])){
+      if(!m||m.userData.ctlP||m.isShaderMaterial)continue;
+      m.userData.ctlP=1;const prev=m.onBeforeCompile;
+      m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);
+        sh.uniforms.uCtlInv=CTL.U.inv;sh.uniforms.uCtlMin=CTL.U.min;sh.uniforms.uCtlMax=CTL.U.max;sh.uniforms.uCtlOn=CTL.U.on;
+        sh.vertexShader='varying vec3 vCtlW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvCtlW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+        sh.fragmentShader='uniform mat4 uCtlInv;uniform vec3 uCtlMin[3];uniform vec3 uCtlMax[3];uniform vec3 uCtlOn;varying vec3 vCtlW;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{vec3 q=(uCtlInv*vec4(vCtlW,1.0)).xyz;for(int i=0;i<3;i++){float on=i==0?uCtlOn.x:(i==1?uCtlOn.y:uCtlOn.z);if(on>.5&&all(greaterThan(q,uCtlMin[i]))&&all(lessThan(q,uCtlMax[i])))discard;}}');
+      };
+      m.customProgramCacheKey=function(){return 'ctl1';};m.needsUpdate=true;
+    }
+  });
+}
+function doorCardTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#2c3037';x.fillRect(0,0,256,160);
+  const g=x.createLinearGradient(0,0,0,60);g.addColorStop(0,'#3d5266');g.addColorStop(1,'#1b2733');x.fillStyle=g;x.fillRect(10,8,236,56);
+  x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(30,8);x.lineTo(90,8);x.lineTo(60,64);x.lineTo(10,64);x.fill();
+  x.fillStyle='#454a54';x.fillRect(0,70,256,10);x.fillStyle='#383c45';x.fillRect(10,96,150,40);x.fillStyle='#8e949e';x.fillRect(176,84,52,10);x.fillStyle='#1c1e23';x.fillRect(180,110,40,24);
+  const t=new THREE.CanvasTexture(c);return t;}
+
 function ctlSpots(){
   if(CTL.spots)return CTL.spots;
   const mk=(ang,dist)=>{const s=new THREE.SpotLight(0xfff0d0,0,dist,ang,.55,1.1);const tg=new THREE.Object3D();carRoot.add(s,tg);s.target=tg;return{s,tg};};
@@ -4516,33 +4552,53 @@ function ctlBuild(){
   const lam=(c)=>new THREE.MeshLambertMaterial({color:c}),std=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,envMap:carMat.envMap});
   const box=(w,h,d,mat,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(p||G).add(m);return m;};
   const cyl=(r,h,mat,x,y,z,p,rx)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;(p||G).add(m);return m;};
-  // ----- driver door (left side): hinged at the front, swings out; dark opening + seat behind it
+  // ----- real openings: the car body is cut open (shader discard) and a furnished cavity sits behind the cut
+  ctlPatch(root);
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
   const dz=zr+L*.585,dl=L*.23,dh=top*.38,dy=top*.34;
+  const hy=top*.5,hz=zr+L*.64,hl=L*.31,ty=top*.52,tz=zr+L*.27,tl=L*.25;
+  const cuts=[[V(cx+hw*.45,top*.17,dz-dl*1.02),V(cx+hw*1.6,top*.74,dz+.02)],[V(cx-W*.4,top*.34,hz+.02),V(cx+W*.4,top*.68,hz+hl*.97)],[V(cx-W*.36,top*.3,zr+L*.02),V(cx+W*.36,top*.62,tz)]];
+  cuts.forEach((c,i)=>{CTL.U.min.value[i].copy(c[0]);CTL.U.max.value[i].copy(c[1]);});
+  const cav=(x0,y0,z0,x1,y1,z1,col,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),new THREE.MeshLambertMaterial({color:col,side:THREE.BackSide}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);p.add(m);return m;};
+  // driver door: hinged at the front, swings out, with a window, handle and inner card
   const door=new THREE.Group();door.position.set(cx+hw*.98,dy,dz);
-  box(.07,dh,dl,paint,0,0,-dl/2,door);box(.075,dh*.42,dl*.84,glass,0,dh*.27,-dl/2,door);box(.09,.05,.22,dark,.0,-dh*.05,-dl*.78,door);
+  box(.07,dh*1.55,dl,paint,0,dh*.2,-dl/2,door);box(.075,dh*.62,dl*.84,glass,0,dh*.72,-dl/2,door);box(.09,.05,.22,dark,.0,-dh*.05,-dl*.78,door);
+  box(.05,dh*1.4,dl*.92,lam(0x30343b),-.06,dh*.2,-dl/2,door);box(.08,.05,.3,std(0xcfd3da,.9,.25),-.1,dh*.05,-dl*.2,door);
   door.visible=false;G.add(door);
-  const open=new THREE.Group();open.position.set(cx+hw*.9,dy,dz);
-  box(.1,dh,dl,dark,0,0,-dl/2,open);box(.18,dh*.9,dl*.55,lam(0x2a2c32),-.34,0,-dl*.62,open);box(.12,dh*.5,dl*.5,lam(0x3a3d44),-.18,dh*.3,-dl*.74,open);
-  open.visible=false;G.add(open);
-  // ----- hood + engine bay
-  const hy=top*.5,hz=zr+L*.64,hl=L*.31;
-  const hood=new THREE.Group();hood.position.set(cx,hy,hz);box(W*.82,.05,hl,paint,0,0,hl/2,hood);hood.visible=false;G.add(hood);
-  const eng=new THREE.Group();eng.position.set(cx,hy-.02,hz);
-  box(W*.84,.05,hl,dark,0,0,hl/2,eng);
-  box(W*.5,.26,hl*.5,std(0x6b7078,.8,.35),0,.15,hl*.52,eng);                         // block
-  box(W*.46,.1,hl*.46,std(0x1a1c20,.4,.5),0,.32,hl*.52,eng);                        // intake manifold
-  for(let i=0;i<4;i++)cyl(.045,.12,std(0xc62828,.3,.4),(-.21+i*.14)*W/1.0*.78,.4,hl*.52,eng);   // coil / spark caps
-  cyl(.12,.05,std(0xb0b5bd,.9,.25),-W*.33,.12,hl*.9,eng,Math.PI/2);cyl(.09,.05,std(0xb0b5bd,.9,.25),-W*.2,.12,hl*.9,eng,Math.PI/2);  // pulleys
-  box(.24,.17,.17,lam(0x17181c),W*.31,.1,hl*.2,eng);box(.04,.03,.04,lam(0xd32f2f),W*.31-.07,.2,hl*.2,eng);box(.04,.03,.04,lam(0x1e88e5),W*.31+.07,.2,hl*.2,eng); // battery
-  box(.16,.2,.1,new THREE.MeshLambertMaterial({color:0x5aa9ff,transparent:true,opacity:.7}),-W*.33,.12,hl*.2,eng);     // coolant
-  box(.3,.12,.12,lam(0xe0a800),W*.2,.1,hl*.9,eng);                                  // oil cap area
-  eng.visible=false;G.add(eng);
-  // ----- trunk lid + cargo
-  const ty=top*.52,tz=zr+L*.27,tl=L*.25;
-  const trunk=new THREE.Group();trunk.position.set(cx,ty,tz);box(W*.78,.05,tl,paint,0,0,-tl/2,trunk);trunk.visible=false;G.add(trunk);
-  const cargo=new THREE.Group();cargo.position.set(cx,ty-.02,tz);
-  box(W*.8,.05,tl,dark,0,0,-tl/2,cargo);box(.62,.3,.42,lam(0x8d6e4b),-.25,.18,-tl*.45,cargo);box(.42,.24,.3,lam(0x2b5aa8),.28,.15,-tl*.4,cargo);cyl(.26,.12,lam(0x15161a),0,.1,-tl*.82,cargo);
-  cargo.visible=false;G.add(cargo);
+  // cabin behind the door: floor, seats, console, dash, wheel and the passenger side door card
+  const cab=new THREE.Group();
+  cav(cx-hw*.93,top*.12,dz-dl*1.25,cx+hw*1.0,top*.78,dz+dl*.16,0x3d424b,cab);
+  const seatM=lam(0x5a5f6b),seatM2=lam(0x6a707c),fy=top*.12;
+  for(const sx of[1,-1]){const x=cx+sx*hw*.38,sw=hw*.5;
+    box(sw,top*.07,dl*.5,seatM,x,fy+top*.1,dz-dl*.5,cab);
+    const bk=box(sw,top*.34,.12,seatM,x,fy+top*.27,dz-dl*.84,cab);bk.rotation.x=-.18;
+    box(sw*.5,top*.1,.1,seatM2,x,fy+top*.5,dz-dl*.9,cab);}
+  box(hw*.2,top*.11,dl*.8,lam(0x3a3d44),cx,fy+top*.08,dz-dl*.55,cab);
+  box(W*.94,top*.14,.2,lam(0x2a2d33),cx,fy+top*.34,dz+dl*.02,cab);box(W*.94,top*.05,.28,lam(0x353941),cx,fy+top*.43,dz-.02,cab);
+  const sw2=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,8,20),lam(0x15161a));sw2.position.set(cx+hw*.38,fy+top*.36,dz-dl*.16);sw2.rotation.x=1.15;cab.add(sw2);
+  const card=new THREE.Mesh(new THREE.PlaneGeometry(dl*1.3,top*.62),new THREE.MeshLambertMaterial({map:doorCardTex()}));card.rotation.y=Math.PI/2;card.position.set(cx-hw*.9,fy+top*.31,dz-dl*.55);cab.add(card);
+  cab.visible=false;G.add(cab);
+  // hood + engine bay
+  const hood=new THREE.Group();hood.position.set(cx,hy,hz);box(W*.82,.05,hl,paint,0,.03,hl/2,hood);box(W*.78,.04,hl*.94,lam(0x2a2d33),0,-.02,hl/2,hood);hood.visible=false;G.add(hood);
+  const bay=new THREE.Group();
+  cav(cx-W*.43,top*.1,hz-.03,cx+W*.43,top*.7,hz+hl,0x1b1d21,bay);
+  const eng=new THREE.Group();eng.position.set(cx,top*.1,hz);bay.add(eng);
+  box(W*.5,.26,hl*.5,std(0x6b7078,.8,.35),0,.15,hl*.52,eng);
+  box(W*.46,.1,hl*.46,std(0x1a1c20,.4,.5),0,.32,hl*.52,eng);
+  for(let i=0;i<4;i++)cyl(.045,.12,std(0xc62828,.3,.4),(-.21+i*.14)*W*.78,.4,hl*.52,eng);
+  cyl(.12,.05,std(0xb0b5bd,.9,.25),-W*.33,.14,hl*.9,eng,Math.PI/2);cyl(.09,.05,std(0xb0b5bd,.9,.25),-W*.2,.14,hl*.9,eng,Math.PI/2);
+  box(.24,.17,.17,lam(0x17181c),W*.31,.1,hl*.2,eng);box(.04,.03,.04,lam(0xd32f2f),W*.31-.07,.2,hl*.2,eng);box(.04,.03,.04,lam(0x1e88e5),W*.31+.07,.2,hl*.2,eng);
+  box(.16,.2,.1,new THREE.MeshLambertMaterial({color:0x5aa9ff,transparent:true,opacity:.75}),-W*.33,.12,hl*.2,eng);
+  box(.3,.12,.12,lam(0xe0a800),W*.2,.1,hl*.9,eng);
+  box(W*.7,.34,.05,lam(0x111214),0,.2,hl*.985,eng);cyl(.16,.04,lam(0x24262b),0,.2,hl*.95,eng,Math.PI/2);
+  bay.visible=false;G.add(bay);
+  // trunk lid + luggage compartment
+  const trunk=new THREE.Group();trunk.position.set(cx,ty,tz);box(W*.78,.05,tl,paint,0,.03,-tl/2,trunk);box(W*.74,.04,tl*.94,lam(0x2a2d33),0,-.02,-tl/2,trunk);trunk.visible=false;G.add(trunk);
+  const lug=new THREE.Group();
+  cav(cx-W*.39,top*.12,zr-.02,cx+W*.39,top*.66,tz+.03,0x2a2d33,lug);
+  const cg=new THREE.Group();cg.position.set(cx,top*.12,tz);lug.add(cg);
+  box(.62,.3,.42,lam(0x8d6e4b),-.25,.16,-tl*.45,cg);box(.42,.24,.3,lam(0x2b5aa8),.28,.13,-tl*.4,cg);cyl(.26,.12,lam(0x15161a),0,.07,-tl*.82,cg);box(W*.7,.03,tl*.95,lam(0x3a3d44),0,.01,-tl*.5,cg);
+  lug.visible=false;G.add(lug);
   // ----- headlights: glows + beam cones
   const ly=top*.36,lx=hw*.62,lz=zf-.1;
   const glows=[],low=[],high=[];
@@ -4552,7 +4608,7 @@ function ctlBuild(){
     const b2=beamMesh(38,2.6,[.9,.92,1]);b2.position.set(cx+s*lx*.9,ly,lz);b2.rotation.x=.012;b2.visible=false;G.add(b2);high.push(b2);
   }
   G.traverse(o=>{o.userData.ctl=1;if(o.isMesh)o.castShadow=false;});
-  G.userData={door,open,hood,eng,trunk,cargo,glows,low,high,lz,ly,zf};
+  G.userData={door,cab,hood,bay,trunk,lug,glows,low,high,lz,ly,zf};
   root.add(G);CTL.G=G;CTL.car=carObj;return G;
 }
 function ctlStep(dt){
@@ -4568,19 +4624,46 @@ function ctlStep(dt){
   sp.low.s.intensity=CTL.light>=1?(1.2+2.4*dark):0;sp.high.s.intensity=CTL.light===2?(1.6+3.2*dark):0;
   sp.low.s.visible=CTL.light>=1;sp.high.s.visible=CTL.light===2;
   headMat.color.setHex(CTL.light===0?0xc9cfd6:0xffffff);
+  CTL.U.on.value.set(0,0,0);
   const k=Math.min(1,dt*6);
   CTL.doorT+=((CTL.door?1:0)-CTL.doorT)*k;CTL.hoodT+=((CTL.hood?1:0)-CTL.hoodT)*k;CTL.trunkT+=((CTL.trunk?1:0)-CTL.trunkT)*k;
   if(G){const u=G.userData,op=.28+.55*dark;
-    u.door.visible=CTL.doorT>.02;u.door.rotation.y=-CTL.doorT*1.05;u.open.visible=CTL.doorT>.15;
-    u.hood.visible=CTL.hoodT>.02;u.hood.rotation.x=-CTL.hoodT*.95;u.eng.visible=CTL.hoodT>.2;
-    u.trunk.visible=CTL.trunkT>.02;u.trunk.rotation.x=CTL.trunkT*.95;u.cargo.visible=CTL.trunkT>.2;
+    u.door.visible=CTL.doorT>.02;u.door.rotation.y=-CTL.doorT*1.05;u.cab.visible=CTL.doorT>.15;
+    u.hood.visible=CTL.hoodT>.02;u.hood.rotation.x=-CTL.hoodT*.95;u.bay.visible=CTL.hoodT>.2;
+    u.trunk.visible=CTL.trunkT>.02;u.trunk.rotation.x=CTL.trunkT*.95;u.lug.visible=CTL.trunkT>.2;
+    CTL.U.on.value.set(u.cab.visible?1:0,u.bay.visible?1:0,u.lug.visible?1:0);
+    if(u.cab.visible||u.bay.visible||u.lug.visible){const r=carObj.root;r.updateMatrixWorld(true);CTL.U.inv.value.copy(r.matrixWorld).invert();}
     for(const g of u.glows){g.visible=CTL.light>0;g.material.opacity=.7+.3*dark;g.scale.setScalar(CTL.light===2?2.1:1.5);}
     for(const b of u.low){b.visible=CTL.light>=1;b.material.opacity=op;}
     for(const b of u.high){b.visible=CTL.light===2;b.material.opacity=op;}
   }
   const mph=Math.abs(vfNow())*2.237;
-  if((CTL.door||CTL.hood||CTL.trunk)&&mph>18){CTL.door=CTL.hood=CTL.trunk=0;ctlUi();toast('Doors, hood and trunk closed automatically',1600);}
+  if((CTL.door||CTL.hood||CTL.trunk)&&mph>18){CTL.door=CTL.hood=CTL.trunk=0;ctlUi();toast('Doors, hood and trunk closed automatically',1600);ctlSettle();}
 }
+{
+  const cv=renderer.domElement,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const live=()=>view==='free'&&started&&!onFoot&&!inHome&&!garageOpen;
+  const dist=()=>{const a=[...ORB.ptr.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
+  cv.addEventListener('pointerdown',e=>{if(!live())return;ORB.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}ORB.drag=true;ORB.tween=false;});
+  cv.addEventListener('pointermove',e=>{
+    const p=ORB.ptr.get(e.pointerId);if(!p||!live())return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(ORB.ptr.size>=2){const old=dist();p.x=e.clientX;p.y=e.clientY;const nd=dist();if(old>0)ORB.r=cl(ORB.r*old/Math.max(20,nd),3,14);ORB.tr=ORB.r;}
+    else{p.x=e.clientX;p.y=e.clientY;ORB.yaw-=dx*.009;ORB.pitch=cl(ORB.pitch+dy*.006,-.05,1.4);ORB.ty=ORB.yaw;ORB.tp=ORB.pitch;}
+  });
+  const up=e=>{ORB.ptr.delete(e.pointerId);if(!ORB.ptr.size)ORB.drag=false;};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(!live())return;e.preventDefault();ORB.r=cl(ORB.r*(1+Math.sign(e.deltaY)*.08),3,14);ORB.tr=ORB.r;},{passive:false});
+}
+function ctlLook(kind){
+  if(view!=='free'){CTL.prevView=view;view='free';updateViewButtons();}
+  const P_={door:[Math.PI/2-.55,.45,5.4],hood:[0,.5,5.6],trunk:[Math.PI,.55,5.6]}[kind];
+  ORB.ty=P_[0];ORB.tp=P_[1];ORB.tr=P_[2];ORB.tween=true;
+  if(ORB.yaw===ORB.ty)ORB.yaw+=1e-3;
+}
+function ctlSettle(){
+  if(!(CTL.door||CTL.hood||CTL.trunk)&&CTL.prevView&&view==='free'){view=CTL.prevView;CTL.prevView=null;updateViewButtons();}
+}
+function ctlBlockWhy(){return CTL.door?'Close the door':CTL.hood?'Close the hood':CTL.trunk?'Close the trunk':'';}
 function ctlUi(){
   const set=(id,v,cls)=>{const b=$(id);if(b)b.classList.toggle(cls||'on',!!v);};
   set('cLow',CTL.light>=1);set('cHigh',CTL.light===2,'hi');set('cDoor',CTL.door);set('cHood',CTL.hood);set('cTrunk',CTL.trunk);
@@ -4591,9 +4674,10 @@ function ctlUi(){
   const say=m=>toast(m,1300),still=()=>{if(Math.abs(vfNow())>2.5){say('Stop the car first');return false;}return true;};
   $('cLow').onclick=()=>{if(!need())return;CTL.light=CTL.light>=1?0:1;ctlUi();say(CTL.light?'💡 Low beams on':'💡 Lights off');};
   $('cHigh').onclick=()=>{if(!need())return;CTL.light=CTL.light===2?1:2;ctlUi();say(CTL.light===2?'🔆 High beams on':'💡 Low beams');};
-  $('cDoor').onclick=()=>{if(!need()||!still())return;CTL.door^=1;ctlUi();};
-  $('cHood').onclick=()=>{if(!need()||!still())return;CTL.hood^=1;ctlUi();};
-  $('cTrunk').onclick=()=>{if(!need()||!still())return;CTL.trunk^=1;ctlUi();};
+  $('cDoor').onclick=()=>{if(!need()||!still())return;CTL.door^=1;if(CTL.door)ctlLook('door');ctlUi();ctlSettle();};
+  $('cHood').onclick=()=>{if(!need()||!still())return;CTL.hood^=1;if(CTL.hood)ctlLook('hood');ctlUi();ctlSettle();};
+  $('cTrunk').onclick=()=>{if(!need()||!still())return;CTL.trunk^=1;if(CTL.trunk)ctlLook('trunk');ctlUi();ctlSettle();};
+  $('cCam').onclick=()=>{if(!need())return;toggleView();};
   $('cExit').onclick=()=>{$('bExit').click();};
     let fold=false;try{fold=localStorage.getItem('mx_ctlfold')==='1';}catch(e){}
   const apply=()=>{document.body.classList.toggle('ctlMin',fold);$('cFold').textContent=fold?'‹':'›';try{localStorage.setItem('mx_ctlfold',fold?'1':'0');}catch(e){}};
@@ -4780,6 +4864,12 @@ function exitCar(){
   if(FL.on){endFlight();return;}
   if(!started||garageOpen)return;
   if(Math.abs(vfNow())>2.5){toast('Stop the car first',1600);return;}
+  if(!CTL.exiting){
+    if(CTL.hood||CTL.trunk){toast('🚫 Close the '+(CTL.hood?'hood':'trunk')+' before you leave the car',2000);return;}
+    if(!CTL.door){CTL.door=1;CTL.exiting=1;ctlLook('door');ctlUi();toast('🚪 Opening the door…',800);setTimeout(()=>{exitCar();},800);return;}
+  }
+  CTL.exiting=0;
+  setTimeout(()=>{CTL.door=0;ctlUi();ctlSettle();},2000);
   mpBeforeExit();
   P.vx=P.vz=0;setGear('P');engineOn=false;syncStart();
   const fx=Math.sin(P.h),fz=Math.cos(P.h);
@@ -4794,6 +4884,7 @@ function enterCar(){
   if(MP.lent){toast('Your car is being driven by a friend',1800);return;}
   if(Math.hypot(walker.x-P.x,walker.z-P.z)>6){toast('Walk back to your car ('+fmtDist(Math.hypot(walker.x-P.x,walker.z-P.z))+' away)',2200);return;}
   setOnFoot(false);camAng=P.h;toast('Hold BRAKE and tap D to drive',2200);
+  CTL.door=1;setTimeout(()=>{CTL.door=0;ctlUi();},1400);
 }
 tap($('bExit'),()=>{if(!started)return;if(MP.ride){mpRideEnd();return;}if(onFoot){if(mpTryRide())return;enterCar();}else exitCar();});
 function walkBlocked(x,z){
@@ -9550,7 +9641,7 @@ v6Dot();
 
 
 window.MXENV={scene,P,camera,buildCar,CARS,teleport,toast,LANDMARKS,GAS,LMPTS,labelSprite,fmt,regenBoard:()=>{try{genBoard();renderBoard();}catch(e){}},carRoot,skyDome,sunMesh,moonMesh,stars,clouds,get dayF(){return dayF;},get gfxQ(){return GFX.q;},get showroom(){return showroom;},get onFoot(){return onFoot;},get inHome(){return inHome;},walker,enterHome:(p,pv)=>enterHome(p,pv),STDEFS,get modalCount(){return modalCount;},HL,ownsH:id=>ownsH(id),openGarage:()=>openGarage(),save:()=>save};
-const __gameObj={buildCar,scene,camera,renderer,hemi,sunL,moonL,carMat,setGear:g=>setGear(g),NAMES,PAY,payNetRecv,get engineOn(){return engineOn;},FL,PLANES,startFlight,endFlight,renderGarage,setGFilter:f=>{gFilter=f;},setEngine:v=>{engineOn=v;syncStart();},openMap:()=>openMap(),MAPPOIS:()=>MAPPOIS,carRoot,P,save,CARS,traffic,get gear(){return gearSel;},get active(){return active;},get board(){return board;},get rpm(){return rpmN;},get view(){return view;},
+const __gameObj={ORB,CTL,buildCar,scene,camera,renderer,hemi,sunL,moonL,carMat,setGear:g=>setGear(g),NAMES,PAY,payNetRecv,get engineOn(){return engineOn;},FL,PLANES,startFlight,endFlight,renderGarage,setGFilter:f=>{gFilter=f;},setEngine:v=>{engineOn=v;syncStart();},openMap:()=>openMap(),MAPPOIS:()=>MAPPOIS,carRoot,P,save,CARS,traffic,get gear(){return gearSel;},get active(){return active;},get board(){return board;},get rpm(){return rpmN;},get view(){return view;},
   setView:v=>{view=v;},startMission,startLevel,setMode,chooseMode,LEVELS,trySelect,input,setWeather:w=>{weather=w;},setHour:h=>{gameHour=h;timeAuto=false;},
   get paused(){return paused;},carObj:()=>carObj,openGarage,closeGarage,
   JOB,SH,Bench,JOBDEFS,JOBBY,shiftOpen,shiftEnd,serveCook,cashGive,jobBegin,jobArrive,pilotBegin,jobEnd,jobS,curDay,claimTask,buildDaily,SPOS,jobGo,pilotStep,attachJobInter,
