@@ -4864,11 +4864,8 @@ function exitCar(){
   if(FL.on){endFlight();return;}
   if(!started||garageOpen)return;
   if(Math.abs(vfNow())>2.5){toast('Stop the car first',1600);return;}
-  if(!CTL.exiting){
-    if(CTL.hood||CTL.trunk){toast('🚫 Close the '+(CTL.hood?'hood':'trunk')+' before you leave the car',2000);return;}
-    if(!CTL.door){CTL.door=1;CTL.exiting=1;ctlLook('door');ctlUi();toast('🚪 Opening the door…',800);setTimeout(()=>{exitCar();},800);return;}
-  }
-  CTL.exiting=0;
+  if(CTL.hood||CTL.trunk){toast('🚫 Close the '+(CTL.hood?'hood':'trunk')+' before you leave the car',2000);return;}
+  if(!CTL.door){toast('🚪 Open the door first',1800);return;}
   setTimeout(()=>{CTL.door=0;ctlUi();ctlSettle();},2000);
   mpBeforeExit();
   P.vx=P.vz=0;setGear('P');engineOn=false;syncStart();
