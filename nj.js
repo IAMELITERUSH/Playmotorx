@@ -361,12 +361,12 @@ let dmvPickT=0;
 const shopLabels=[];
 function shopLabelTick(){
   const near=[];const w=M.onFoot?M.walker:M.P;
-  for(const[,t]of NJ.tiles)for(const d of t.doors||[]){if(!d.shop&&!d.dmv)continue;const q=Math.hypot(d.x-w.x,d.z-w.z);if(q<70)near.push([q,d]);}
-  near.sort((a,b)=>a[0]-b[0]);const keep=new Set(near.slice(0,6).map(x=>x[1]));
+  for(const[,t]of NJ.tiles)for(const d of t.doors||[]){if(!d.shop&&!d.dmv)continue;const q=Math.hypot(d.x-w.x,d.z-w.z);if(q<45)near.push([q,d]);}
+  near.sort((a,b)=>a[0]-b[0]);const keep=new Set(near.slice(0,4).map(x=>x[1]));
   for(let i=shopLabels.length-1;i>=0;i--){const e=shopLabels[i];if(!keep.has(e.d)){NJ.group.remove(e.sp);shopLabels.splice(i,1);}else keep.delete(e.d);}
   for(const d of keep){
     const key=d.dmv?'dmv':STORE_KEYS[d.h%STORE_KEYS.length];const def=M.STDEFS[key];if(!def)continue;
-    const sp=M.labelSprite((d.dmv?'🪪 ':'')+def.name,d.dmv?'#0b3d91':'#2a3a4a');sp.position.set(d.x+d.fx*.5,10,d.z+d.fz*.5);NJ.group.add(sp);shopLabels.push({d,sp});
+    const sp=M.labelSprite((d.dmv?'🪪 ':'')+def.name,d.dmv?'#0b3d91':'#2a3a4a');sp.scale.set(8,2,1);sp.position.set(d.x+d.fx*.5,6.5,d.z+d.fz*.5);NJ.group.add(sp);shopLabels.push({d,sp});
   }
 }
 function doorTick(dt){
@@ -816,7 +816,7 @@ function updatePoiMarkers(){
   PO.sprites=PO.sprites.filter(e=>{if(keep.has(e.L)){keep.delete(e.L);return true;}PO.grp.remove(e.sp);return false;});
   for(const L of keep){
     const sp=M.labelSprite(L.icon+' '+L.name,'#'+L.color.toString(16).padStart(6,'0'));
-    sp.position.set(L.px,34,L.pz);PO.grp.add(sp);PO.sprites.push({L,sp});
+    sp.scale.set(20,5,1);sp.position.set(L.px,26,L.pz);PO.grp.add(sp);PO.sprites.push({L,sp});
   }
 }
 /* ---------- hide / show the old city ---------- */
