@@ -657,6 +657,7 @@ input[type=range]{width:calc(var(--u)*220)}
   <div class="row"><button class="chip" id="njB">🗽 Go to MotorCities (NJ)</button></div>
   <div class="row"><button class="chip" id="credB">ℹ️ Credits</button></div>
   <div class="row"><button class="chip" id="payB">💸 Send coins to a username</button></div>
+  <div class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
   <div id="about" style="font-size:11px;opacity:.7;line-height:1.35;margin:8px 0"></div>
   <div class="row"><button class="chip" id="restoreB2">↻ Restore Purchases</button></div>
   <div class="row"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
@@ -668,6 +669,16 @@ input[type=range]{width:calc(var(--u)*220)}
 <div class="modal" id="payM"><div class="panel" id="payP" style="left:50%;transform:translateX(-50%);top:calc(var(--u)*8);width:calc(var(--u)*400);max-width:96vw;max-height:calc(100% - var(--u)*16)">
   <button class="xbtn" id="payX">✕</button><h2>💸 Send coins</h2>
   <div id="payBody"></div>
+</div></div>
+
+<div class="modal" id="fbM"><div class="panel" id="fbP" style="left:50%;transform:translateX(-50%);top:calc(var(--u)*8);width:calc(var(--u)*400);max-width:96vw;max-height:calc(100% - var(--u)*16)">
+  <button class="xbtn" id="fbX">✕</button><h2>💡 Ideas or problems</h2>
+  <div class="pyQ" id="fbT"><button data-t="idea">💡 Idea</button><button data-t="problem">🐞 Problem</button></div>
+  <div class="pyLbl" id="fbL"></div>
+  <textarea id="fbTx" maxlength="600" rows="5" style="width:100%;box-sizing:border-box;padding:calc(var(--u)*10);border-radius:calc(var(--u)*10);border:1px solid #2b3a63;background:#0b1224;color:#fff;font:600 calc(var(--u)*14) system-ui;resize:none"></textarea>
+  <div id="fbMsg" class="pyMsg"></div>
+  <button id="fbSend" class="pySend">Send</button>
+  <div class="pyNote sm">Your message goes straight to the MotorX team. If something broke, tell us what you were doing when it happened.</div>
 </div></div>
 
 <div class="modal" id="licM"><div class="panel" id="licP">
@@ -4445,6 +4456,28 @@ $('njB').onclick=async()=>{closeModal('settings');if(window.NJ&&NJ.on){save.worl
 $('credB').onclick=()=>toast('3D car models: "Realistic Cars" by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0 — resized and recoloured for MotorX. Buildings: Quaternius (quaternius.com), CC0. New Jersey map data © OpenStreetMap contributors (ODbL).',9000);
 $('payB').onclick=()=>{closeModal('settings');payRender();openModal('payM');};
 $('payX').onclick=()=>closeModal('payM');
+/* ---- ideas / problems: sent to the owner dashboard over the game network ---- */
+const FB={type:'idea',busy:false};
+function fbType(t){FB.type=t;$('fbL').textContent=t==='idea'?'What would make MotorX better?':'What went wrong?';$('fbTx').placeholder=t==='idea'?'Describe your idea…':'What happened, and what were you doing?';
+  $('fbT').querySelectorAll('button').forEach(b=>{const on=b.dataset.t===t;b.style.background=on?'#2b7bff':'#111827';b.style.color=on?'#fff':'#cbd5e1';});}
+$('fbT').querySelectorAll('button').forEach(b=>b.onclick=()=>fbType(b.dataset.t));
+$('fbTx').addEventListener('keydown',e=>e.stopPropagation());
+$('fbB').onclick=()=>{closeModal('settings');$('fbMsg').textContent='';fbType(FB.type);openModal('fbM');};
+$('fbX').onclick=()=>closeModal('fbM');
+$('fbSend').onclick=async()=>{
+  if(FB.busy)return;const say=t=>{$('fbMsg').textContent=t;};
+  const text=$('fbTx').value.trim();if(text.length<5)return say('Write a little more so we understand.');
+  const now=Date.now();save.fb=(save.fb||[]).filter(t=>now-t<864e5);
+  if(save.fb.length&&now-save.fb[save.fb.length-1]<20000)return say('Wait a few seconds before sending another.');
+  if(save.fb.length>=10)return say('You have sent a lot today — try again tomorrow.');
+  FB.busy=true;say('Sending…');GN.start();
+  const on=await GN.whenOnline(5000);
+  const rec={id:Math.random().toString(36).slice(2,10)+now.toString(36),k:FB.type,n:save.user?save.user.name:'Guest',t:text.slice(0,600),ts:now,w:(window.NJ&&NJ.on)?'MotorCities':'Classic City',car:save.current||'',ua:((navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac OS X|Linux/)||[''])[0])};
+  const n=on?GN.pub('motorx2/idea/'+rec.id,JSON.stringify(rec),true):0;
+  FB.busy=false;if(!n)return say('No connection to the game network — nothing was sent. Try again in a moment.');
+  save.fb.push(now);persist();$('fbTx').value='';say('Sent ✔ Thank you!');toast(FB.type==='idea'?'💡 Idea sent — thank you!':'🐞 Report sent — thank you!',2600);
+  setTimeout(()=>closeModal('fbM'),1100);
+};
 
 $('unit').addEventListener('click',()=>{save.mph=!save.mph;persist();syncSettings();});
 function syncSettings(){
