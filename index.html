@@ -375,6 +375,7 @@ body.ctlMin #speedo{bottom:calc(var(--u)*40)}
 .mc .rw{color:#ffd84d;font-weight:800;font-size:calc(var(--u)*14);white-space:nowrap}
 .mc button{background:#2563eb;color:#fff;border:0;border-radius:calc(var(--u)*8);padding:calc(var(--u)*9) calc(var(--u)*14);font-weight:700;cursor:pointer;font-size:calc(var(--u)*13)}
 .mc button:disabled{background:#374151;color:#9ca3af}
+#sTabs{display:flex;gap:calc(var(--u)*6);margin:calc(var(--u)*4) 0 calc(var(--u)*10)}#sTabs button{flex:1;padding:calc(var(--u)*9) calc(var(--u)*4);border-radius:calc(var(--u)*10);border:1px solid #374151;background:#1f2937;color:#cbd5e1;font:700 calc(var(--u)*13) system-ui;cursor:pointer;white-space:nowrap}#sTabs button.on{background:#0369a1;border-color:#38bdf8;color:#fff}#sPanel .sHid{display:none!important}
 #sPanel{left:50%;transform:translateX(-50%);top:calc(var(--u)*8);bottom:calc(var(--u)*8);width:calc(var(--u)*440);max-width:98vw}
 .row{display:flex;gap:calc(var(--u)*8);margin:calc(var(--u)*8) 0;align-items:center;flex-wrap:wrap;font-size:calc(var(--u)*14)}
 .chip{padding:calc(var(--u)*9) calc(var(--u)*14);border-radius:calc(var(--u)*10);background:#1f2937;border:1px solid #374151;color:#fff;cursor:pointer;font-size:calc(var(--u)*14)}
@@ -645,25 +646,26 @@ input[type=range]{width:calc(var(--u)*220)}
 </div></div>
 <div class="modal" id="settings"><div class="panel" id="sPanel">
   <button class="xbtn" id="sClose">✕</button><h2>⚙️ Settings</h2>
-  <div class="row">Weather:
+  <div id="sTabs"><button data-t="play">🚗 Play</button><button data-t="world">🌤 World</button><button data-t="acct">👤 Account</button><button data-t="about">ℹ️ About</button></div>
+  <div data-c="world" class="row">Weather:
     <button class="chip" data-w="clear">☀️ Clear</button><button class="chip" data-w="rain">🌧 Rain</button><button class="chip" data-w="snow">❄️ Snow</button></div>
-  <div class="row">Time: <input type="range" id="tSlider" min="0" max="24" step="0.25"> <span id="tLabel"></span></div>
-  <div class="row"><label><input type="checkbox" id="tAuto" checked> Day/night cycle runs automatically</label></div>
-  <div class="row">Units: <button class="chip" id="uMph">mph</button><button class="chip" id="uKmh">km/h</button></div>
-  <div class="row">Camera: <button class="chip" id="vChase">Chase</button><button class="chip" id="vCock">Inside car</button></div>
-  <div class="row"><button class="chip" id="chMode">🔁 Change mode</button></div>
-  <div class="row" id="gcRow" style="display:none"><button class="chip" id="gcB">🎮 Game Center (leaderboards &amp; achievements)</button></div>
-  <div class="row"><button class="chip" id="gfxB">✨ Graphics: High</button></div>
-  <div class="row"><button class="chip" id="njB">🗽 Go to MotorCities (NJ)</button></div>
-  <div class="row"><button class="chip" id="credB">ℹ️ Credits</button></div>
-  <div class="row"><button class="chip" id="payB">💸 Send coins to a username</button></div>
-  <div class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
-  <div id="about" style="font-size:11px;opacity:.7;line-height:1.35;margin:8px 0"></div>
-  <div class="row"><button class="chip" id="restoreB2">↻ Restore Purchases</button></div>
-  <div class="row"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
-  <div class="row">Usage statistics: <button class="chip" id="anaB">On</button> <span style="font-size:11px;opacity:.7">anonymous visit counting (Metricool)</span></div>
-  <div class="row"><button class="chip" id="reset" style="background:#7f1d1d">Reset progress &amp; delete my data</button></div>
-  <div style="font-size:12px;opacity:.7;margin-top:8px">Keyboard: arrows or WASD to drive. Hold S / Space (brake) and press 1-4 for P R N D.</div>
+  <div data-c="world" class="row">Time: <input type="range" id="tSlider" min="0" max="24" step="0.25"> <span id="tLabel"></span></div>
+  <div data-c="world" class="row"><label><input type="checkbox" id="tAuto" checked> Day/night cycle runs automatically</label></div>
+  <div data-c="play" class="row">Units: <button class="chip" id="uMph">mph</button><button class="chip" id="uKmh">km/h</button></div>
+  <div data-c="play" class="row">Camera: <button class="chip" id="vChase">Chase</button><button class="chip" id="vCock">Inside car</button></div>
+  <div data-c="play" class="row"><button class="chip" id="chMode">🔁 Change mode</button></div>
+  <div data-c="play" class="row" id="gcRow" style="display:none"><button class="chip" id="gcB">🎮 Game Center (leaderboards &amp; achievements)</button></div>
+  <div data-c="play" class="row"><button class="chip" id="gfxB">✨ Graphics: High</button></div>
+  <div data-c="play" class="row"><button class="chip" id="njB">🗽 Go to MotorCities (NJ)</button></div>
+  <div data-c="about" class="row"><button class="chip" id="credB">ℹ️ Credits</button></div>
+  <div data-c="acct" class="row"><button class="chip" id="payB">💸 Send coins to a username</button></div>
+  <div data-c="acct" class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
+  <div data-c="about" id="about" style="font-size:11px;opacity:.7;line-height:1.35;margin:8px 0"></div>
+  <div data-c="acct" class="row"><button class="chip" id="restoreB2">↻ Restore Purchases</button></div>
+  <div data-c="about" class="row"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
+  <div data-c="about" class="row">Usage statistics: <button class="chip" id="anaB">On</button> <span style="font-size:11px;opacity:.7">anonymous visit &amp; play statistics</span></div>
+  <div data-c="about" class="row"><button class="chip" id="reset" style="background:#7f1d1d">Reset progress &amp; delete my data</button></div>
+  <div data-c="play" style="font-size:12px;opacity:.7;margin-top:8px">Keyboard: arrows or WASD to drive. Hold S / Space (brake) and press 1-4 for P R N D.</div>
 </div></div>
 
 <div class="modal" id="payM"><div class="panel" id="payP" style="left:50%;transform:translateX(-50%);top:calc(var(--u)*8);width:calc(var(--u)*400);max-width:96vw;max-height:calc(100% - var(--u)*16)">
@@ -3497,8 +3499,9 @@ let coinShown=null,coinRaf=0;
 function popup(t,s){$('pTitle').textContent=t;$('pSub').innerHTML=s;$('popup').classList.add('show');setTimeout(()=>$('popup').classList.remove('show'),2600);try{fxForPopup(t);}catch(e){}}
 function openModal(id){$(id).classList.add('open');modalCount++;paused=true;}
 function closeModal(id){if(!$(id).classList.contains('open'))return;$(id).classList.remove('open');modalCount=Math.max(0,modalCount-1);if(modalCount===0&&started)paused=false;}
+var TEL={flags:{},cnt(){},lvStart(){},lvDone(){},coins(){},room(){},rep(){},flagRecv(){}};
 function setCoins(){
-  const to=save.coins;if(coinShown===null||Math.abs(to-coinShown)<2||document.hidden){coinShown=to;$('coinN').textContent=fmt(to);return;}
+  TEL.coins(save.coins);const to=save.coins;if(coinShown===null||Math.abs(to-coinShown)<2||document.hidden){coinShown=to;$('coinN').textContent=fmt(to);return;}
   const from=coinShown,t0=performance.now(),dur=Math.min(900,320+Math.log10(Math.abs(to-from)+1)*90);cancelAnimationFrame(coinRaf);
   const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);coinShown=Math.round(from+(to-from)*e);$('coinN').textContent=fmt(coinShown);if(k<1)coinRaf=requestAnimationFrame(step);else{coinShown=to;$('coinN').textContent=fmt(to);}};
   coinRaf=requestAnimationFrame(step);const c=$('coins');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse');
@@ -3745,7 +3748,7 @@ function startRoute(def){
   updateMissionHud();return true;
 }
 function startMission(m){
-  if(active)return;
+  if(active)return;TEL.cnt('mis',m.kind||'drive');
   board=board.filter(x=>x.id!==m.id);
   closeModal('missions');if(typeof setNav==='function')setNav(null);startRoute(m);toast('Mission started!');
 }
@@ -3763,7 +3766,7 @@ function endMission(ok,msg){
       if(a.maxHits!=null&&a.hits>a.maxHits/2)st=Math.min(st,2);
       save.levels=save.levels||{};const old=save.levels[lv.id]||0;
       const pf=s=>Math.round(lv.reward*[0,.4,.7,1][s]);
-      pay=Math.max(0,pf(st)-pf(old));if(st>old)save.levels[lv.id]=st;
+      pay=Math.max(0,pf(st)-pf(old));if(st>old)save.levels[lv.id]=st;TEL.lvDone(lv.id,st);
       sub='⭐'.repeat(st)+'☆'.repeat(3-st)+'   ';
     }
     if(!RACE.on){trk('mission',1);xp(50);}
@@ -3843,6 +3846,7 @@ function levelDef(lv,idx){
 }
 const levelUnlocked=i=>i===0||(((save.levels||{})[LEVELS[i-1].id])||0)>0;
 function startLevel(i){
+  TEL.lvStart('L'+(i+1));
   if(active||!levelUnlocked(i))return;
   const lv=LEVELS[i],st=startPose(lv.start);
   Object.assign(P,{x:st.x,z:st.z,h:st.h,vx:0,vz:0});camAng=st.h;wheelAngle=0;
@@ -4273,7 +4277,7 @@ function renderDetail(){
   if($('gDrive'))$('gDrive').onclick=()=>{save.current=c.id;persist();renderGarage();toast('Now driving the '+c.name);};
   if($('gPrem'))$('gPrem').onclick=()=>buyPremium(c.id,false);
   if($('gBuy'))$('gBuy').onclick=()=>{
-    if(save.coins<c.price)return;save.coins-=c.price;save.owned[c.id]=gColor;save.current=c.id;persist();setCoins();ding();renderGarage();toast('Purchased the '+c.name+'!',2200);
+    if(save.coins<c.price)return;TEL.cnt('carbuy',c.id);save.coins-=c.price;save.owned[c.id]=gColor;save.current=c.id;persist();setCoins();ding();renderGarage();toast('Purchased the '+c.name+'!',2200);
   };
 }
 function renderPlaneDetail(p){
@@ -4380,8 +4384,10 @@ $('mcancel').addEventListener('click',cancelMission);
 $('bView').onclick=toggleView;
 function syncSport(){$('bSport').classList.toggle('on',sport);$('speedo').classList.toggle('sport',sport);}
 $('bSport').onclick=()=>{sport=!sport;save.sport=sport;persist();syncSport();toast(sport?'SPORT ON — more power, +10% top speed, louder engine, thirstier':'Sport mode off',2200);};
-$('bSettings').onclick=()=>{if(!started)return;syncSettings();openModal('settings');};
+$('bSettings').onclick=()=>{if(!started)return;syncSettings();sTab('play');openModal('settings');};
 $('sClose').onclick=()=>closeModal('settings');
+function sTab(t){const P=$('sPanel');P.dataset.tab=t;P.querySelectorAll('[data-c]').forEach(e=>e.classList.toggle('sHid',e.dataset.c!==t));$('sTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+$('sTabs').onclick=e=>{const b=e.target.closest('button');if(b)sTab(b.dataset.t);};sTab('play');
 /* ---------- player-to-player coin transfers (by username, over the game network) ---------- */
 const PAY={busy:false};
 const PAY_MIN=1000;
@@ -4418,7 +4424,8 @@ async function paySend(){
   if(save.user&&uKey(save.user.name)===to)return say('You can’t send coins to yourself.');
   if(!isFinite(amt)||amt<PAY_MIN)return say('Minimum is '+fmt(PAY_MIN)+' coins.');
   if(amt>save.coins)return say('You do not have that many coins.');
-  PAY.busy=true;say('Looking up “'+to+'”…');
+  if(TEL.flags.pay)return say('Sending coins is paused for maintenance. Please try again later.');
+  TEL.cnt('feat','pay');PAY.busy=true;say('Looking up “'+to+'”…');
   const f=await payLookup(to);
   if(f===undefined){PAY.busy=false;return say('No connection to the game network — try again in a moment.');}
   if(f===null){PAY.busy=false;return say('No player has the username “'+to+'”. Check the spelling.');}
@@ -5195,7 +5202,7 @@ function apStart(){
   if(onFoot||inHome){toast('Get in your car first',1600);return;}
   if(!engineOn){toast('Press START first, then Autopilot',2000);return;}
   if(!apPlan()){toast('Autopilot can\'t find a route from here',2200);return;}
-  AP.on=true;AP.rep=0;AP.stuck=0;AP.arrived=0;gearSel='D';gearIdx=0;
+  TEL.cnt('feat','autopilot');AP.on=true;AP.rep=0;AP.stuck=0;AP.arrived=0;gearSel='D';gearIdx=0;
   try{if(typeof setSigAuto==='function')setSigAuto();}catch(e){}
   const b=$('apBtn');b.classList.add('on');b.textContent='🤖 Autopilot ON';toast('Autopilot driving to '+navT.name+'. Touch the wheel or pedals to take over.',3200);
 }
@@ -5274,7 +5281,7 @@ function renderProps(){
 function buyProp(p){
   if(remoteH(p.id)){toast('Owned by '+MPNAME(MPHO[p.id]),1800);return;}
   if(save.houses[p.id])return;if(save.coins<p.price){toast('Not enough coins');return;}
-  save.coins-=p.price;save.houses[p.id]=1;persist();setCoins();if(p.cv)paintProp(p);confirmId=null;ding();setTimeout(ding,250);
+  save.coins-=p.price;save.houses[p.id]=1;TEL.cnt('prop',p.id);persist();setCoins();if(p.cv)paintProp(p);confirmId=null;ding();setTimeout(ding,250);
   if(navT===p)setNav(null);
   popup('Property purchased!',p.name+'<br>−'+fmt(p.price)+' <i class="coin"></i>');renderProps();try{mpClaimHouses();}catch(e){}
 }
@@ -5290,10 +5297,10 @@ const IAP_TEST=DEV&&!APP.native&&/[?&]iaptest=1/.test(location.search);
 function grantPack(p){save.coins+=p.coins;persist();setCoins();ding();fxPlay('coins');setTimeout(ding,250);popup('Purchase complete!','+'+fmt(p.coins)+' <i class="coin"></i>');renderShop();}
 async function buyPack(p){
   try{
-    if(window.MotorXPay&&window.MotorXPay.buy){const ok=await window.MotorXPay.buy(p.sku);if(ok){grantPack(p);payDone(ok);}else toast('Purchase cancelled',1600);return;}
+    if(window.MotorXPay&&window.MotorXPay.buy){const ok=await window.MotorXPay.buy(p.sku);if(ok){TEL.cnt('shop','sale');TEL.cnt('shop','pack_'+p.sku);grantPack(p);payDone(ok);}else{TEL.cnt('shop','cancel');toast('Purchase cancelled',1600);}return;}
     if(IAP_TEST){grantPack(p);toast('TEST MODE: no real money was charged',2400);return;}
     toast('Real-money purchases are only available in the App Store version of MotorX',3200);
-  }catch(e){toast('Purchase failed — you were not charged',2600);}
+  }catch(e){TEL.cnt('shop','fail');toast('Purchase failed — you were not charged',2600);}
 }
 function grantPremium(id,secret,quiet){
   save.prem=save.prem||{};save.prem[id]=1;const it=PREM[id];
@@ -5313,7 +5320,7 @@ async function buyPremium(id,secret){
     if(window.MotorXPay&&window.MotorXPay.buy){const ok=await window.MotorXPay.buy(sku);if(ok){grantPremium(id,secret);payDone(ok);}else toast('Purchase cancelled',1600);return;}
     if(IAP_TEST){grantPremium(id,secret);toast('TEST MODE: no real money was charged',2400);return;}
     toast('Real-money purchases are only available in the App Store version of MotorX',3200);
-  }catch(e){toast('Purchase failed — you were not charged',2600);}
+  }catch(e){TEL.cnt('shop','fail');toast('Purchase failed — you were not charged',2600);}
 }
 const payDone=tx=>{try{if(window.MotorXPay&&window.MotorXPay.finish&&tx&&tx!==true)window.MotorXPay.finish(tx);}catch(e){}};
 async function recoverPurchases(){   // deliver anything that was paid for but not delivered (e.g. app closed mid-purchase)
@@ -5341,8 +5348,8 @@ async function restorePurchases(){
       if(has&&!(save.prem&&save.prem[id])){grantPremium(id,list.includes(premSku(id,true))&&!list.includes(premSku(id,false)),true);n++;}
     }
     persist();try{renderShop();}catch(e){}
-    popup(n?'Purchases restored':'Nothing to restore',n?n+' purchased item'+(n>1?'s':'')+' restored to this device.':'No earlier purchases were found for this Apple ID. (Coin packs are consumable and cannot be restored.)');
-  }catch(e){toast('Could not restore purchases. Please try again.',2600);}
+    TEL.cnt('shop',n?'restoreOk':'restoreNone');popup(n?'Purchases restored':'Nothing to restore',n?n+' purchased item'+(n>1?'s':'')+' restored to this device.':'No earlier purchases were found for this Apple ID. (Coin packs are consumable and cannot be restored.)');
+  }catch(e){TEL.cnt('shop','restoreFail');toast('Could not restore purchases. Please try again.',2600);}
 }
 function renderShop(){
   $('sSum').innerHTML='You have <b style="color:#ffd84d">'+fmt(save.coins)+'</b> coins. Buy a coin pack to afford cars and properties faster. Coins can also be earned free from missions and levels.';
@@ -5368,7 +5375,7 @@ $('bProps').onclick=openProps;$('pClose').onclick=()=>closeModal('propsM');
 
 
 /* ============ legal: privacy policy, terms, support (in-app) ============ */
-const LEGAL={privacy:['Privacy Policy',"<p><i>Last updated: October 25, 2026</i></p>\n<p>MotorX (\"the game\") is a single-player and optional multiplayer driving game. This policy explains what information the game uses. The short version: <b>we have no user accounts and no advertising, we do not sell your data, and we do not track you across other apps or websites. We use one analytics service (Metricool) to count how many people play.</b></p>\n<h3>Information stored on your device</h3>\n<p>Your game progress (coins, cars, homes, settings, and the player name you type for multiplayer) is saved only on your device, in the app's local storage. It is never sent to us. You can erase it at any time with <b>Settings \u2192 Reset progress &amp; delete my data</b>, or by deleting the app.</p>\n<h3>Purchases</h3>\n<p>Optional in-app purchases are handled entirely by Apple. We never see or store your payment details. Apple tells the game which items you bought so they can be unlocked, and you can restore them with <b>Restore Purchases</b>.</p>\n<h3>Multiplayer (optional)</h3>\n<p>Multiplayer only starts if you choose it and agree to the notice shown first. When you join or create a room, the game sends the following to the other players in that room: the player name you chose, the car and colour you selected, and your car's position and movement. There is no text or voice chat.</p>\n<p>This information travels through third-party public relay servers (message brokers operated by Eclipse, EMQX, HiveMQ or similar services). Like any internet service, those relays can see your IP address and the messages passing through them. We do not control their logs or policies. We do not store multiplayer data. <b>Please do not use your real name or any personal information as your player name.</b></p>\n<p>You can report or block any player from the room list, and the room host can remove players.</p>\n<h3>Usage statistics (Metricool)</h3>\n<p>The game loads an analytics script from <b>Metricool</b> (tracker.metricool.com), on both the website and the app version. When it loads, Metricool can receive your IP address (from which an approximate location such as country or city is derived), your device, browser and operating-system type, the time of your visit, and a random identifier or cookie used to count unique visitors. We use this only to understand how many people play the game and from which regions. It is <b>not</b> used for advertising, is not sold, is not combined with data from other apps or websites, and does not include your name, email, game purchases or the player name you type for multiplayer. The script is not loaded when you are offline. You can switch it off any time in <b>Settings \u2192 Anonymous usage statistics</b> (takes effect the next time the game starts). Metricool's own privacy policy applies to how it handles this data.</p>\n<h3>Children</h3>\n<p>The game is not directed at children under 13 and we do not knowingly collect personal information from anyone. Because other players in a multiplayer room are strangers who choose their own names, parents may wish to supervise multiplayer use by younger players.</p>\n<h3>Third parties</h3>\n<p>The third parties involved are Apple (purchases), Metricool (usage statistics, described above) and the relay servers used for optional multiplayer. The game contains no advertising software, and we do not track you across other apps or websites.</p>\n<h3>Data retention and deletion</h3>\n<p>Your game data stays on your device until you delete it using the setting above or remove the app. We run no servers and keep no personal data about you. The anonymous usage statistics are held by Metricool; to ask about them, email us at the address below.</p>\n<h3>Changes</h3>\n<p>If this policy changes, the updated version will appear in the game and on this page with a new date.</p>\n<h3>Contact</h3>\n<p>%%CONTACT%%</p>"],terms:['Terms of Use',"<p><i>Last updated: October 24, 2026</i></p>\n<p>By using MotorX you agree to these terms, in addition to Apple's standard Licensed Application End User License Agreement.</p>\n<h3>Virtual items</h3>\n<p>Coins, cars and homes are virtual items for use inside the game only. They have no cash value, cannot be traded or sold, and cannot be transferred between accounts or devices except by restoring purchases with the same Apple ID. Coins earned or bought do not expire.</p>\n<h3>Purchases and refunds</h3>\n<p>Purchases are charged to your Apple ID. Refund requests are handled by Apple under its policies at reportaproblem.apple.com.</p>\n<h3>Fair play and conduct</h3>\n<p>In multiplayer, choose an appropriate name, treat other players with respect, and do not harass or impersonate others. Players who break these rules may be removed from rooms. You can report or block players from the room list.</p>\n<h3>Names and trademarks</h3>\n<p>Vehicles and places in the game are fictional designs created for the game unless stated otherwise. Any resemblance to real products is for general style only. MotorX is not affiliated with or endorsed by any vehicle manufacturer or by Apple.</p>\n<h3>No warranty</h3>\n<p>The game is provided \"as is\". Online multiplayer depends on third-party services and may be unavailable at times.</p>\n<h3>Contact</h3>\n<p>%%CONTACT%%</p>"],support:['Support & Contact',"<p>Need help, want to report a problem or a player, or have a privacy question?</p>\n<p>%%CONTACT%%</p>\n<h3>Quick answers</h3>\n<ul><li><b>Restore a purchase:</b> Settings (\u2699\ufe0f) \u2192 Restore Purchases, or the button at the bottom of the Coin Shop.</li>\n<li><b>Report or block a player:</b> in a multiplayer room, tap \u2691 (report) or \ud83d\udeab (block) next to their name.</li>\n<li><b>Delete my data:</b> Settings \u2192 Reset progress &amp; delete my data.</li>\n<li><b>Refunds:</b> contact Apple at reportaproblem.apple.com.</li></ul>"]};
+const LEGAL={privacy:['Privacy Policy',"<p><i>Last updated: October 25, 2026</i></p>\n<p>MotorX (\"the game\") is a single-player and optional multiplayer driving game. This policy explains what information the game uses. The short version: <b>we have no user accounts and no advertising, we do not sell your data, and we do not track you across other apps or websites. We use one analytics service (Metricool) to count how many people play, and the game sends a small set of anonymous play statistics (see below).</b></p>\n<h3>Information stored on your device</h3>\n<p>Your game progress (coins, cars, homes, settings, and the player name you type for multiplayer) is saved on your device, in the app's local storage. It is not sent to us, apart from the anonymous statistics described below. You can erase it at any time with <b>Settings \u2192 Reset progress &amp; delete my data</b>, or by deleting the app.</p>\n<h3>Purchases</h3>\n<p>Optional in-app purchases are handled entirely by Apple. We never see or store your payment details. Apple tells the game which items you bought so they can be unlocked, and you can restore them with <b>Restore Purchases</b>.</p>\n<h3>Multiplayer (optional)</h3>\n<p>Multiplayer only starts if you choose it and agree to the notice shown first. When you join or create a room, the game sends the following to the other players in that room: the player name you chose, the car and colour you selected, and your car's position and movement. There is no text or voice chat.</p>\n<p>This information travels through third-party public relay servers (message brokers operated by Eclipse, EMQX, HiveMQ or similar services). Like any internet service, those relays can see your IP address and the messages passing through them. We do not control their logs or policies. We do not store multiplayer data. <b>Please do not use your real name or any personal information as your player name.</b></p>\n<p>You can report or block any player from the room list, and the room host can remove players.</p>\n<h3>Usage statistics (Metricool)</h3>\n<p>The game loads an analytics script from <b>Metricool</b> (tracker.metricool.com), on both the website and the app version. When it loads, Metricool can receive your IP address (from which an approximate location such as country or city is derived), your device, browser and operating-system type, the time of your visit, and a random identifier or cookie used to count unique visitors. We use this only to understand how many people play the game and from which regions. It is <b>not</b> used for advertising, is not sold, is not combined with data from other apps or websites, and does not include your name, email, game purchases or the player name you type for multiplayer. The script is not loaded when you are offline. You can switch it off any time in <b>Settings \u2192 Anonymous usage statistics</b> (takes effect the next time the game starts). Metricool's own privacy policy applies to how it handles this data.</p>\n<h3>Anonymous play statistics</h3>\n<p>So we can fix problems and improve the game, the game sends a small anonymous statistics record about how it is used: a random device code (not linked to your name, email or Apple ID), your device type (touch or keyboard), graphics setting, which game modes, levels, cars and features are used and for how long, purchase and connection counts, and coins earned per day. If you report or block a player in multiplayer, the report includes the reported player's name, your player name and the room code. This is switched off with the same <b>Usage statistics</b> setting.</p>\n<h3>Children</h3>\n<p>The game is not directed at children under 13 and we do not knowingly collect personal information from anyone. Because other players in a multiplayer room are strangers who choose their own names, parents may wish to supervise multiplayer use by younger players.</p>\n<h3>Third parties</h3>\n<p>The third parties involved are Apple (purchases), Metricool (usage statistics, described above) and the relay servers used for optional multiplayer. The game contains no advertising software, and we do not track you across other apps or websites.</p>\n<h3>Data retention and deletion</h3>\n<p>Your game data stays on your device until you delete it using the setting above or remove the app. We run no servers and keep no personal data about you. The anonymous usage statistics are held by Metricool; to ask about them, email us at the address below.</p>\n<h3>Changes</h3>\n<p>If this policy changes, the updated version will appear in the game and on this page with a new date.</p>\n<h3>Contact</h3>\n<p>%%CONTACT%%</p>"],terms:['Terms of Use',"<p><i>Last updated: October 24, 2026</i></p>\n<p>By using MotorX you agree to these terms, in addition to Apple's standard Licensed Application End User License Agreement.</p>\n<h3>Virtual items</h3>\n<p>Coins, cars and homes are virtual items for use inside the game only. They have no cash value, cannot be traded or sold, and cannot be transferred between accounts or devices except by restoring purchases with the same Apple ID. Coins earned or bought do not expire.</p>\n<h3>Purchases and refunds</h3>\n<p>Purchases are charged to your Apple ID. Refund requests are handled by Apple under its policies at reportaproblem.apple.com.</p>\n<h3>Fair play and conduct</h3>\n<p>In multiplayer, choose an appropriate name, treat other players with respect, and do not harass or impersonate others. Players who break these rules may be removed from rooms. You can report or block players from the room list.</p>\n<h3>Names and trademarks</h3>\n<p>Vehicles and places in the game are fictional designs created for the game unless stated otherwise. Any resemblance to real products is for general style only. MotorX is not affiliated with or endorsed by any vehicle manufacturer or by Apple.</p>\n<h3>No warranty</h3>\n<p>The game is provided \"as is\". Online multiplayer depends on third-party services and may be unavailable at times.</p>\n<h3>Contact</h3>\n<p>%%CONTACT%%</p>"],support:['Support & Contact',"<p>Need help, want to report a problem or a player, or have a privacy question?</p>\n<p>%%CONTACT%%</p>\n<h3>Quick answers</h3>\n<ul><li><b>Restore a purchase:</b> Settings (\u2699\ufe0f) \u2192 Restore Purchases, or the button at the bottom of the Coin Shop.</li>\n<li><b>Report or block a player:</b> in a multiplayer room, tap \u2691 (report) or \ud83d\udeab (block) next to their name.</li>\n<li><b>Delete my data:</b> Settings \u2192 Reset progress &amp; delete my data.</li>\n<li><b>Refunds:</b> contact Apple at reportaproblem.apple.com.</li></ul>"]};
 function legalContact(){return APP.supportEmail?'Email: <a href="mailto:'+APP.supportEmail+'">'+APP.supportEmail+'</a>'+(APP.privacyUrl?'<br>Web: <a href="'+APP.privacyUrl+'" target="_blank" rel="noopener">'+APP.privacyUrl+'</a>':''):'Contact the developer through the App Store listing\'s Support link.';}
 function openLegal(k){const L=LEGAL[k];if(!L)return;$('legalT').textContent=L[0];$('legalB').innerHTML=L[1].replace(/%CONTACT%/g,legalContact());$('legalM').classList.add('open');$('legalPanel').scrollTop=0;modalCount++;paused=true;}
 function closeLegal(){if(!$('legalM').classList.contains('open'))return;$('legalM').classList.remove('open');modalCount=Math.max(0,modalCount-1);if(modalCount===0&&started)paused=false;}
@@ -7822,12 +7829,13 @@ function mpCreate(){
   const Ctors=[(DEV&&window.__PeerOverride)||MQPeer];
   if(!Ctors.length){mpMsg('Multiplayer is unavailable in this browser',true);return;}
   if(mpBad(name)||mpBad($('mpName').value)){mpMsg('Please choose a different, family-friendly name',true);$('mpName').focus();return;}
+  if(TEL.flags.mp){mpMsg('Creating rooms is paused for a moment. Please try again later.',true);return;}
   save.mpName=name;persist();MP.busy=true;mpMsg('Creating your room…');
   const code=mpGenCode();let created=false,gaveUp=false;const peers=[];
   const finish=()=>{
     MP.busy=false;MP.role='host';MP.code=code;MP.on=true;MP.myId=0;MP.nextId=1;MP.players.clear();MP.hostConns.clear();
     const me=mpMyCar();mpAddPlayer({id:0,name,car:me.car,color:me.color,look:me.look});mpShowRoom();};
-  const to=setTimeout(()=>{if(!created){gaveUp=true;peers.forEach(p=>{try{p.destroy();}catch(e){}});MP.busy=false;mpMsg('Could not reach any multiplayer server ['+(MP.diag||'?')+']. Your network may be blocking it — try another Wi-Fi or phone data.',true);}},16000);
+  const to=setTimeout(()=>{if(!created){TEL.cnt('mp','createFail');gaveUp=true;peers.forEach(p=>{try{p.destroy();}catch(e){}});MP.busy=false;mpMsg('Could not reach any multiplayer server ['+(MP.diag||'?')+']. Your network may be blocking it — try another Wi-Fi or phone data.',true);}},16000);
   for(const Ctor of Ctors){
     let peer;try{peer=new Ctor('motorx-'+code,Ctor===MQPeer?undefined:(window.MOTORX_PEER||{}));}catch(e){continue;}
     peers.push(peer);
@@ -7876,7 +7884,7 @@ function mpJoin(){
   const sid=Math.random().toString(36).slice(2,8);let done=false;const T=[];
   const cleanup=except=>{T.forEach(t=>{if(t!==except){t.dead=true;try{t.peer.destroy();}catch(e){}}});};
   const allFailed=()=>{if(done||!T.every(t=>t.failed)||T.length<Ctors.length)return;done=true;clearTimeout(MP.joinT);MP.busy=false;cleanup();
-    const reach=T.some(t=>t.reach);mpMsg(reach?'No room with that code. Check it and try again.':'Could not reach any multiplayer server ['+(MP.diag||'?')+']. Your network may be blocking it — try another Wi-Fi or phone data.',true);};
+    TEL.cnt('mp','joinFail');const reach=T.some(t=>t.reach);mpMsg(reach?'No room with that code. Check it and try again.':'Could not reach any multiplayer server ['+(MP.diag||'?')+']. Your network may be blocking it — try another Wi-Fi or phone data.',true);};
   const launch=(Ctor,k)=>{
     const t={failed:false,reach:false,dead:false,peer:null};T.push(t);
     const bad=()=>{if(!t.failed){t.failed=true;allFailed();}};
@@ -7928,6 +7936,7 @@ function mpCarChanged(){
   if(MP.role==='host')mpBroadcastCtl({t:'car',id:0,car:me.car,color:me.color,look:me.look});else mpSend(MP.ctl,{t:'car',car:me.car,color:me.color,look:me.look});mpRefreshUI();
 }
 function mpLeave(msg){
+  if(MP.role==='host'&&MP.code){clearInterval(MP.hbT);TEL.room(MP.code,-1);}if(MP.on&&MP.role==='client'&&msg)TEL.cnt('mp','drop');
   const was=MP.on;try{mpResetCars();}catch(e){}try{MPHO=null;MPHS={};MP.houses={};MP.hInit=false;mpHouseRefresh();}catch(e){}
   try{if(MP.role==='host')mpBroadcastCtl({t:'closed'});}catch(e){}
   for(const c of MP.hostConns.values()){try{c.ctl&&c.ctl.close();c.st&&c.st.close();}catch(e){}}
@@ -8257,7 +8266,7 @@ function mpUpdateRemote(dt){
 }
 /* ---- UI ---- */
 function mpStep(n){$('mpStep0').style.display=n===0?'':'none';$('mpStep1').style.display=n===1?'':'none';$('mpStep2').style.display=n===2?'':'none';}
-function mpShowRoom(){mpStep(2);$('mpBig').textContent=MP.code;mpMsg('');mpRefreshUI();}
+function mpShowRoom(){TEL.cnt('mp',MP.role==='host'?'create':'join');if(MP.role==='host'){clearInterval(MP.hbT);const hb=()=>TEL.room(MP.code,MP.players.size);hb();MP.hbT=setInterval(hb,45000);}mpStep(2);$('mpBig').textContent=MP.code;mpMsg('');mpRefreshUI();}
 function mpRefreshUI(){
   if(!MP.on)return;
   const arr=[...MP.players.values()].sort((a,b)=>a.id-b.id);
@@ -8285,12 +8294,12 @@ function mpReport(p){
   if(!p||p.id===MP.myId)return;
   if(!confirm('Report '+p.name+' for inappropriate behaviour or an inappropriate name? They will also be blocked for you.'))return;
   const body='MotorX player report\nRoom code: '+MP.code+'\nPlayer: '+p.name+' (id '+p.id+')\nWhat happened: ';
-  p.blocked=true;mpRefreshUI();
+  p.blocked=true;TEL.rep('report',p.name,p.id,MP.code);mpRefreshUI();
   if(APP.supportEmail){try{location.href='mailto:'+APP.supportEmail+'?subject='+encodeURIComponent('MotorX player report')+'&body='+encodeURIComponent(body);}catch(e){}}
   else{try{navigator.clipboard.writeText(body);}catch(e){}openLegal('support');}
   toast('Reported and blocked '+p.name,2400);
 }
-function mpBlockToggle(p){if(!p||p.id===MP.myId)return;p.blocked=!p.blocked;toast(p.blocked?'🚫 Blocked '+p.name:'Unblocked '+p.name,1800);mpRefreshUI();}
+function mpBlockToggle(p){if(!p||p.id===MP.myId)return;p.blocked=!p.blocked;if(p.blocked)TEL.rep('block',p.name,p.id,MP.code);toast(p.blocked?'🚫 Blocked '+p.name:'Unblocked '+p.name,1800);mpRefreshUI();}
 function mpKick(p){
   if(MP.role!=='host'||!p||p.id===MP.myId)return;
   if(!confirm('Remove '+p.name+' from the room?'))return;
@@ -8446,11 +8455,80 @@ const GN={cs:[],started:false,subs:new Set(),waiters:[],
   start(){if(this.started)return;if(DEV&&!window.__MQB)return;this.started=true;
     this.cs=MQ_BROKERS.map(u=>new MQG(u,(t,x)=>this.recv(t,x)));this.subs.forEach(t=>this.cs.forEach(c=>c.sub(t)));},
   sub(t){this.subs.add(t);this.cs.forEach(c=>c.sub(t));},
-  recv(t,x){this.waiters.forEach(w=>w(t,x));giftRecv(t,x);try{payNetRecv(t,x);}catch(_){}eraseRecv(t,x);namesRecv(t,x);try{histRecv(t,x);}catch(_){}},
+  recv(t,x){this.waiters.forEach(w=>w(t,x));giftRecv(t,x);try{payNetRecv(t,x);}catch(_){}eraseRecv(t,x);namesRecv(t,x);try{histRecv(t,x);}catch(_){}try{TEL.flagRecv(t,x);}catch(_){}},
   pub(t,txt,retain){let n=0;this.cs.forEach(c=>{if(c.pub(t,txt,retain))n++;});return n;},
   online(){return this.cs.some(c=>c.ok);},
   async whenOnline(ms){const t0=Date.now();while(!this.online()&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,200));return this.online();}
 };
+/* ============ owner-dashboard stats (anonymous) + owner remote switches ============ */
+Object.assign(TEL,(()=>{
+  const KEY='mx_tel',LIVE='mx_live',FK='mx_flags';
+  let T=null;try{T=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(!T||typeof T.id!=='string')T={id:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),first:Date.now()};
+  T.v=1;['secs','car','lv','mis','prop','carbuy','feat','shop','mp','crash','sess','coin','netf'].forEach(k=>{if(!T[k]||typeof T[k]!=='object')T[k]={};});
+  T.net=T.net||{};
+  let dirty=true,lastPub=0,lastCoins=null,reps=0;
+  const dk=t=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const bump=(o,k,n)=>{k=String(k).slice(0,32);o[k]=(o[k]||0)+(n===undefined?1:n);dirty=true;};
+  const touchDev=()=>('ontouchstart' in window||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches;
+  const gfx=()=>GFX.q==='high'?'high':'std';
+  const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(T));}catch(e){}};
+  /* unexpected exits: the live flag is cleared whenever the app goes to the background or closes cleanly */
+  try{const prev=localStorage.getItem(LIVE);if(prev)bump(T.crash,prev);}catch(e){}
+  const live=on=>{try{if(on)localStorage.setItem(LIVE,gfx());else localStorage.removeItem(LIVE);}catch(e){}};
+  bump(T.sess,gfx());live(true);
+  const rec=()=>{
+    const c={};Object.keys(T.coin).sort().slice(-14).forEach(k=>c[k]=T.coin[k]);T.coin=c;
+    return JSON.stringify({id:T.id,v:1,ts:Date.now(),first:T.first,dev:touchDev()?'touch':'kb',gfx:gfx(),ios:/iPhone|iPad/.test(navigator.userAgent)?1:0,
+      secs:T.secs,car:T.car,lv:T.lv,mis:T.mis,prop:T.prop,carbuy:T.carbuy,feat:T.feat,shop:T.shop,mp:T.mp,crash:T.crash,sess:T.sess,coin:T.coin,net:T.net,netf:T.netf});};
+  const enabled=()=>save.analytics!==false&&(!DEV||window.__MQB);
+  function publish(force){
+    store();if(!enabled()||(!dirty&&!force))return;if(Date.now()-lastPub<20000&&!force)return;
+    GN.start();if(GN.pub('motorx2/dev/'+T.id,rec(),true)){dirty=false;lastPub=Date.now();}
+  }
+  /* time spent per mode and per car */
+  setInterval(()=>{
+    if(document.hidden||typeof started==='undefined'||!started)return;
+    const m=MP.on?'mp':(window.NJ&&NJ.on)?'mc':(mode||'free');bump(T.secs,m,1);
+    if(save.current)bump(T.car,save.current,1);
+  },1000);
+  setInterval(()=>publish(false),60000);setTimeout(()=>publish(true),8000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){live(false);publish(true);}else{live(true);bump(T.sess,gfx(),0);}});
+  window.addEventListener('pagehide',()=>{live(false);publish(true);});
+  /* connection speed to the game network, measured from this device */
+  function ping(){
+    if(!enabled())return;
+    MQ_BROKERS.forEach(u=>{const h=u.replace(/^wss:\/\//,'').split(/[:/]/)[0].replace(/^(mqtt|broker|test)\./,'').split('.')[0];const t0=performance.now();let ws,done=false;
+      const end=ok=>{if(done)return;done=true;clearTimeout(to);try{ws.close();}catch(e){}if(ok)T.net[h]=Math.round(performance.now()-t0);else bump(T.netf,h);dirty=true;};
+      const to=setTimeout(()=>end(false),6000);try{ws=new WebSocket(u,'mqtt');ws.onopen=()=>end(true);ws.onerror=()=>end(false);}catch(e){end(false);}});
+  }
+  setTimeout(ping,12000);setInterval(ping,600000);
+  /* owner remote switches: signed by the owner key, so nobody else can flip them */
+  let F={};try{F=JSON.parse(localStorage.getItem(FK)||'{}')||{};}catch(e){}
+  const ban=()=>{let b=document.getElementById('mxBan');const t=String(F.ban||'').slice(0,140);
+    if(!t){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='mxBan';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;padding:6px 36px 6px 10px;background:#f59e0b;color:#1c1100;font:700 13px system-ui;text-align:center;pointer-events:auto';
+      const x=document.createElement('span');x.textContent='✕';x.style.cssText='position:absolute;right:10px;top:5px;cursor:pointer';x.onclick=()=>{b.style.display='none';};b.appendChild(document.createElement('span'));b.appendChild(x);document.body.appendChild(b);}
+    b.firstChild.textContent=t;b.style.display='';};
+  ban();GN.sub('motorx2/flags');
+  const api={
+    flags:F,id:T.id,
+    cnt:(g,k,n)=>{try{if(T[g])bump(T[g],k,n);}catch(e){}},
+    lvStart:id=>{try{const o=T.lv[id]=T.lv[id]||{};o.s=(o.s||0)+1;dirty=true;}catch(e){}},
+    lvDone:(id,st)=>{try{const o=T.lv[id]=T.lv[id]||{};o.d=(o.d||0)+1;o.sum=(o.sum||0)+st;o.best=Math.max(o.best||0,st);dirty=true;}catch(e){}},
+    coins:c=>{try{if(lastCoins!==null&&c>lastCoins)bump(T.coin,dk(),c-lastCoins);lastCoins=c;}catch(e){}},
+    room:(code,n)=>{try{if(!enabled())return;GN.start();GN.pub('motorx2/room/'+code,n<0?'':JSON.stringify({c:code,n,ts:Date.now()}),true);}catch(e){}},
+    rep:(k,who,wid,room)=>{try{if(!enabled()||reps>=20)return;reps++;GN.start();const id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
+      GN.pub('motorx2/rep/'+id,JSON.stringify({id,k,by:save.user?save.user.name:(save.mpName||'Guest'),who:String(who||'').slice(0,24),wid:String(wid==null?'':wid).slice(0,12),room:String(room||'').slice(0,8),ts:Date.now(),dev:T.id}),true);}catch(e){}},
+    async flagRecv(t,x){
+      if(t!=='motorx2/flags'||!x)return;let env;try{env=JSON.parse(x);}catch(_){return;}
+      if(!env||typeof env.p!=='string'||typeof env.s!=='string')return;
+      let ok=false;try{ok=await giftVerify(env);}catch(_){}if(!ok)return;
+      let f;try{f=JSON.parse(env.p);}catch(_){return;}if(!f||typeof f.ts!=='number'||f.ts<(F.ts||0))return;
+      F={mp:f.mp?1:0,pay:f.pay?1:0,ban:String(f.ban||'').slice(0,140),ts:f.ts};api.flags=F;TEL.flags=F;try{localStorage.setItem(FK,JSON.stringify(F));}catch(_){}ban();
+    }
+  };
+  return api;
+})());
 /* --- gifts: signed by the owner key, verified by every player --- */
 let _pubKey=null;
 async function giftVerify(env){
@@ -8623,6 +8701,7 @@ $('licX').onclick=()=>closeModal('licM');
 $('bLic').onclick=()=>{if(!started)return;openLic();};
 /* ---- DMV counter ---- */
 function dmvMenu(){
+  TEL.cnt('feat','dmv');
   const L=lic(),now=Date.now(),susp=L.susp>now;
   const B=$('dmvBody');
   const opt=(id,t,sm,dis,pri)=>'<button class="dmvOpt'+(pri?' pri':'')+'" id="'+id+'"'+(dis?' disabled':'')+'>'+t+'<small>'+sm+'</small></button>';
@@ -8718,8 +8797,8 @@ $x('usrOk').onclick=()=>{
 };
 $x('usrI').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$x('usrOk').click();});
 function userUi(){const e=$x('unameL');if(e)e.textContent=save.user?save.user.name:'—';}
-(function(){const row=document.createElement('div');row.className='row';row.innerHTML='Username: <b id="unameL"></b> <button class="chip" id="unameB">Change</button>';
-  const a=$('about');a.parentNode.insertBefore(row,a);$('unameB').onclick=()=>openUser(true);userUi();})();
+(function(){const row=document.createElement('div');row.className='row';row.dataset.c='acct';row.innerHTML='Username: <b id="unameL"></b> <button class="chip" id="unameB">Change</button>';
+  const a=$('about');a.parentNode.insertBefore(row,a);$('unameB').onclick=()=>openUser(true);userUi();sTab('play');})();
 /* hidden entrance: tap the version text 7 times, then tap the Settings title 3 times */
 let _tap=0,_tapT=0,_arm=0,_t2=0,_t2T=0;
 $('about').addEventListener('click',()=>{const n=Date.now();_tap=n-_tapT<1500?_tap+1:1;_tapT=n;if(_tap>=7){_arm=n+9000;_tap=0;}});
@@ -9762,7 +9841,7 @@ v6Dot();
 
 
 window.MXENV={walkG,scene,P,camera,buildCar,CARS,teleport,toast,LANDMARKS,GAS,LMPTS,labelSprite,fmt,regenBoard:()=>{try{genBoard();renderBoard();}catch(e){}},carRoot,skyDome,sunMesh,moonMesh,stars,clouds,get dayF(){return dayF;},get gfxQ(){return GFX.q;},get showroom(){return showroom;},get onFoot(){return onFoot;},get inHome(){return inHome;},walker,enterHome:(p,pv)=>enterHome(p,pv),STDEFS,get modalCount(){return modalCount;},HL,ownsH:id=>ownsH(id),openGarage:()=>openGarage(),save:()=>save};
-const __gameObj={ORB,CTL,histAdd,histPub,histRender,HIST,GN,buildCar,scene,camera,renderer,hemi,sunL,moonL,carMat,setGear:g=>setGear(g),NAMES,PAY,payNetRecv,get engineOn(){return engineOn;},FL,PLANES,startFlight,endFlight,renderGarage,setGFilter:f=>{gFilter=f;},setEngine:v=>{engineOn=v;syncStart();},openMap:()=>openMap(),MAPPOIS:()=>MAPPOIS,carRoot,P,save,CARS,traffic,get gear(){return gearSel;},get active(){return active;},get board(){return board;},get rpm(){return rpmN;},get view(){return view;},
+const __gameObj={TEL,ORB,CTL,histAdd,histPub,histRender,HIST,GN,buildCar,scene,camera,renderer,hemi,sunL,moonL,carMat,setGear:g=>setGear(g),NAMES,PAY,payNetRecv,get engineOn(){return engineOn;},FL,PLANES,startFlight,endFlight,renderGarage,setGFilter:f=>{gFilter=f;},setEngine:v=>{engineOn=v;syncStart();},openMap:()=>openMap(),MAPPOIS:()=>MAPPOIS,carRoot,P,save,CARS,traffic,get gear(){return gearSel;},get active(){return active;},get board(){return board;},get rpm(){return rpmN;},get view(){return view;},
   setView:v=>{view=v;},startMission,startLevel,setMode,chooseMode,LEVELS,trySelect,input,setWeather:w=>{weather=w;},setHour:h=>{gameHour=h;timeAuto=false;},
   get paused(){return paused;},carObj:()=>carObj,openGarage,closeGarage,
   JOB,SH,Bench,JOBDEFS,JOBBY,shiftOpen,shiftEnd,serveCook,cashGive,jobBegin,jobArrive,pilotBegin,jobEnd,jobS,curDay,claimTask,buildDaily,SPOS,jobGo,pilotStep,attachJobInter,
