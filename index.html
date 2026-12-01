@@ -8455,7 +8455,7 @@ const GN={cs:[],started:false,subs:new Set(),waiters:[],
   start(){if(this.started)return;if(DEV&&!window.__MQB)return;this.started=true;
     this.cs=MQ_BROKERS.map(u=>new MQG(u,(t,x)=>this.recv(t,x)));this.subs.forEach(t=>this.cs.forEach(c=>c.sub(t)));},
   sub(t){this.subs.add(t);this.cs.forEach(c=>c.sub(t));},
-  recv(t,x){this.waiters.forEach(w=>w(t,x));giftRecv(t,x);try{payNetRecv(t,x);}catch(_){}eraseRecv(t,x);namesRecv(t,x);try{histRecv(t,x);}catch(_){}try{TEL.flagRecv(t,x);}catch(_){}},
+  recv(t,x){this.waiters.forEach(w=>w(t,x));giftRecv(t,x);try{payNetRecv(t,x);}catch(_){}eraseRecv(t,x);try{adjRecv(t,x);}catch(_){}namesRecv(t,x);try{histRecv(t,x);}catch(_){}try{TEL.flagRecv(t,x);}catch(_){}},
   pub(t,txt,retain){let n=0;this.cs.forEach(c=>{if(c.pub(t,txt,retain))n++;});return n;},
   online(){return this.cs.some(c=>c.ok);},
   async whenOnline(ms){const t0=Date.now();while(!this.online()&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,200));return this.online();}
@@ -8555,7 +8555,7 @@ async function giftRecv(topic,txt){
   if(!ok)return;let g;try{g=JSON.parse(env.p);}catch(_){return;}
   applyGift(g);
 }
-function giftSubs(){if(!save.user)return;GN.start();setTimeout(sweepDups,6000);setTimeout(seenPush,12000);setTimeout(licMerge,7500);GN.sub('motorx2/gift/'+uKey(save.user.name)+'/+');GN.sub('motorx2/gift/_all/+');GN.sub('motorx2/pay/'+uKey(save.user.name)+'/+');GN.sub('motorx2/erase/'+uKey(save.user.name)+'/+');}
+function giftSubs(){if(!save.user)return;GN.start();setTimeout(sweepDups,6000);setTimeout(seenPush,12000);setTimeout(licMerge,7500);GN.sub('motorx2/gift/'+uKey(save.user.name)+'/+');GN.sub('motorx2/gift/_all/+');GN.sub('motorx2/pay/'+uKey(save.user.name)+'/+');GN.sub('motorx2/erase/'+uKey(save.user.name)+'/+');GN.sub('motorx2/take/'+uKey(save.user.name)+'/+');GN.sub('motorx2/msg/'+uKey(save.user.name)+'/+');GN.sub('motorx2/msg/_all/+');}
 /* --- usernames --- */
 function claimName(name,cb){
   const k=uKey(name),topic='motorx2/name/'+k;GN.start();
@@ -8852,6 +8852,19 @@ $x('aCheck').onclick=()=>{
     setTimeout(()=>{GN.waiters=GN.waiters.filter(f=>f!==w);aSay(found?('“'+(found.n||n)+'” exists — claimed '+new Date(found.t).toLocaleDateString()):'No player has claimed “'+n+'”');},2600);});
 };
 
+/* ---- owner: take coins from a player / send a player a message (signed by the owner key) ---- */
+async function adjRecv(topic,txt){
+  if(!txt||(topic.indexOf('motorx2/take/')!==0&&topic.indexOf('motorx2/msg/')!==0)||!save.user)return;
+  let env;try{env=JSON.parse(txt);}catch(_){return;}
+  if(!env||typeof env.p!=='string'||typeof env.s!=='string')return;
+  let ok=false;try{ok=await giftVerify(env);}catch(_){}if(!ok)return;
+  let g;try{g=JSON.parse(env.p);}catch(_){return;}
+  if(!g||typeof g.id!=='string'||g.id.length>40||(g.act!=='take'&&g.act!=='msg'))return;
+  if(g.to!==uKey(save.user.name)&&!(g.act==='msg'&&g.to==='*'&&g.ts>=(save.created||0)))return;
+  save.gifts=save.gifts||{};if(save.gifts[g.id])return;save.gifts[g.id]=1;
+  if(g.act==='take'){const a=Math.floor(Number(g.amt));if(!(a>0&&a<=1e12))return;save.coins=Math.max(0,save.coins-a);persist();setCoins();toast('MotorX removed '+fmt(a)+' coins'+(g.m?' — '+String(g.m).slice(0,80):''),6000);return;}
+  persist();toast('📣 MotorX: '+String(g.m||'').slice(0,140),9000);
+}
 /* ---- owner: erase a user (frees the username, signs the player out; optional progress wipe) ---- */
 async function eraseRecv(topic,txt){
   if(!txt||topic.indexOf('motorx2/erase/')!==0||!save.user)return;
@@ -9049,6 +9062,8 @@ function histLine(e){
   let t;
   if(e.k==='erase')t=B(e.a)+' erased '+B(e.to)+(e.wipe?' and wiped their progress':'');
   else if(e.k==='lic')t=B(e.a)+' changed '+B(e.to)+'’s license: '+histEsc(e.d||'updated');
+  else if(e.k==='take')t=B(e.a)+' took '+B(fmt(e.amt||0)+' coins')+' from '+B(who);
+  else if(e.k==='msg')t=B(e.a)+' sent a message to '+B(who);
   else t=B(e.a)+' gave '+B(what)+' to '+B(who);
   if(e.m)t+=' <i>“'+histEsc(e.m)+'”</i>';
   return t;
