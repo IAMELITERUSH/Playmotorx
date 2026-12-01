@@ -4479,7 +4479,7 @@ $('fbSend').onclick=async()=>{
   if(save.fb.length>=10)return say('You have sent a lot today — try again tomorrow.');
   FB.busy=true;say('Sending…');GN.start();
   const on=await GN.whenOnline(5000);
-  const rec={id:Math.random().toString(36).slice(2,10)+now.toString(36),k:FB.type,n:save.user?save.user.name:'Guest',t:text.slice(0,600),ts:now,w:(window.NJ&&NJ.on)?'MotorCities':'Classic City',car:save.current||'',ua:((navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac OS X|Linux/)||[''])[0])};
+  const rec={id:Math.random().toString(36).slice(2,10)+now.toString(36),k:FB.type,n:save.user?save.user.name:'Guest',t:text.slice(0,600),ts:now,w:(window.NJ&&NJ.on)?'MotorCities':'Classic City',car:save.current||'',ua:(()=>{const u=navigator.userAgent,os=(u.match(/iPhone|iPad|Android|Windows|Mac OS X|Linux/)||['?'])[0].replace('Mac OS X','Mac'),br=/Edg\//.test(u)?'Edge':/Firefox/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'Browser';return [os,br,innerWidth+'x'+innerHeight,('ontouchstart' in window)?'touch':'keyboard','gfx '+(GFX.q==='high'?'high':'std')].join(' · ');})()};
   const n=on?GN.pub('motorx2/idea/'+rec.id,JSON.stringify(rec),true):0;
   FB.busy=false;if(!n)return say('No connection to the game network — nothing was sent. Try again in a moment.');
   save.fb.push(now);persist();$('fbTx').value='';say('Sent ✔ Thank you!');toast(FB.type==='idea'?'💡 Idea sent — thank you!':'🐞 Report sent — thank you!',2600);
@@ -5281,7 +5281,7 @@ function renderProps(){
 function buyProp(p){
   if(remoteH(p.id)){toast('Owned by '+MPNAME(MPHO[p.id]),1800);return;}
   if(save.houses[p.id])return;if(save.coins<p.price){toast('Not enough coins');return;}
-  save.coins-=p.price;save.houses[p.id]=1;TEL.cnt('prop',p.id);persist();setCoins();if(p.cv)paintProp(p);confirmId=null;ding();setTimeout(ding,250);
+  save.coins-=p.price;save.houses[p.id]=1;TEL.cnt('prop',p.name||p.id);persist();setCoins();if(p.cv)paintProp(p);confirmId=null;ding();setTimeout(ding,250);
   if(navT===p)setNav(null);
   popup('Property purchased!',p.name+'<br>−'+fmt(p.price)+' <i class="coin"></i>');renderProps();try{mpClaimHouses();}catch(e){}
 }
