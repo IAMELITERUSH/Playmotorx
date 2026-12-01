@@ -201,6 +201,7 @@ table.t{width:100%;border-collapse:collapse}
     <div class="grp">Dashboard</div>
     <button class="nav" data-r="overview"></button>
     <button class="nav" data-r="history"></button>
+    <button class="nav" data-r="tools"></button>
     <div class="grp">Player voice</div>
     <button class="nav" data-r="inbox"></button>
     <button class="nav" data-r="reports"></button>
@@ -267,6 +268,7 @@ const IC={
   dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
   check:'<path d="m5 12 5 5 9-10"/>',
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L9 22l-4-4L15.7 7.3a4 4 0 0 0-1-1ZM17 3l4 4"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   car:'<path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16M3 16h18v3H3zM7 19v1.5M17 19v1.5"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -317,11 +319,11 @@ const DB={d:null,mem:{},
 };
 
 /* ====================== state ====================== */
-const S={key:null,pub:null,events:new Map(),ideas:new Map(),stat:new Map(),names:new Map(),dev:new Map(),rooms:new Map(),reps:new Map(),flags:{},cfg:{big:100000},more:false,trackers:[],entries:[],cs:[],
+const S={key:null,pub:null,events:new Map(),ideas:new Map(),stat:new Map(),tool:{who:'',gAmt:'',gNote:'',tAmt:'',tNote:'',iNote:'',mTx:'',item:''},names:new Map(),dev:new Map(),rooms:new Map(),reps:new Map(),flags:{},cfg:{big:100000},more:false,trackers:[],entries:[],cs:[],
   hist:{q:'',who:'all',kind:'all',n:80},inbox:{st:'new',q:'',n:15},pl:{q:'',sort:'active'},ov:{range:'14d'},open:null};
-const NM={"lv":["First Drive","Gas & Go","Downtown Loop","Hospital Dash","Taxi Shift","Speed Trap","Clean Driver","Harbor Run","Night Rush","Rainy Delivery","Perimeter Grand Prix","Blizzard Run","Supercar Sprint","City Tour","Ultimate Challenge","Mall Crawl","Medic Run","Resort Weekend","Dealer Circuit","Fuel Run","Arena Night","Storm Chaser","Coast to Coast","Blizzard Marathon","Legend of the Road"],"car":{"civic":"Honda Civic","corolla":"Toyota Corolla","accord":"Honda Accord","camry":"Toyota Camry","mx5":"Mazda MX-5","golf":"VW Golf GTI","wrx":"Subaru WRX","wrangler":"Jeep Wrangler","f150":"Ford F-150","model3":"Tesla Model 3","mustang":"Ford Mustang GT","supra":"Toyota GR Supra","charger":"Dodge Charger","corvette":"Chevrolet Corvette","m3":"BMW M3","gtr":"Nissan GT-R","p911":"Porsche 911 Turbo","plaid":"Tesla Model S Plaid","r8":"Audi R8 V10","g63":"Mercedes-AMG G63 G-Wagon","huracan":"Lamborghini Hurac\u00e1n","f488":"Ferrari 488","mclaren":"McLaren 720S","phantom":"Rolls-Royce Phantom","chiron":"Bugatti Chiron","fiat500":"Fiat 500","beetle":"Volkswagen Beetle","elantra":"Hyundai Elantra","prius":"Toyota Prius","mazda3":"Mazda 3","altima":"Nissan Altima","mini":"Mini Cooper S","crv":"Honda CR-V","rav4":"Toyota RAV4","outback":"Subaru Outback","odyssey":"Honda Odyssey","hilux":"Toyota Hilux","s2000":"Honda S2000","explorer":"Ford Explorer","z370":"Nissan 370Z","silverado":"Chevrolet Silverado","grandcherokee":"Jeep Grand Cherokee","tahoe":"Chevrolet Tahoe","camaro":"Chevrolet Camaro ZL1","landcruiser":"Toyota Land Cruiser","challenger":"Dodge Challenger Hellcat","ram":"Ram 1500 TRX","lotus":"Lotus Emira","escalade":"Cadillac Escalade","cybertruck":"Tesla Cybertruck","c63":"Mercedes-AMG C63","lc500":"Lexus LC 500","m5":"BMW M5","rrover":"Range Rover","rs6":"Audi RS6 Avant","sclass":"Mercedes S-Class","taycan":"Porsche Taycan Turbo S","mc20":"Maserati MC20","db11":"Aston Martin DB11","urus":"Lamborghini Urus","bentley":"Bentley Continental GT","cullinan":"Rolls-Royce Cullinan","aventador":"Lamborghini Aventador","fordgt":"Ford GT","revuelto":"Lamborghini Revuelto","sf90":"Ferrari SF90","veyron":"Bugatti Veyron","nevera":"Rimac Nevera","huayra":"Pagani Huayra","jesko":"Koenigsegg Jesko","yaris":"Toyota Yaris","kia_rio":"Kia Rio","focus":"Ford Focus ST","tucson":"Hyundai Tucson","sienna":"Toyota Sienna","bronco":"Ford Bronco","gt86":"Toyota GR86","ioniq5":"Hyundai Ioniq 5 N","e46":"BMW M2","amggt":"Mercedes-AMG GT","ftype":"Jaguar F-Type R","vantage":"Aston Martin Vantage","gt3rs":"Porsche 911 GT3 RS","temerario":"Lamborghini Temerario","artura":"McLaren Artura","p1":"Skylark S1","zonda":"Pagani Zonda R","valkyrie":"Aston Martin Valkyrie","regera":"Koenigsegg Regera","zenvo":"Zenvo TSR-S","sian":"Lamborghini Si\u00e1n","veneno":"Lamborghini Veneno","p2":"Aerovane T4","p3":"Falcon J90","p4":"Meridian X1","studio":"Elm Street Studio","apt1":"Riverside 1-Bed","apt2":"Downtown 2-Bed","town":"Maple Townhouse","fam":"Oakwood Family House","mod":"Hillcrest Modern Home","pent":"Skyline Penthouse","villa":"Grand Estate Villa","cabin":"Pine Ridge Cabin","bung":"Sunset Lane Bungalow","stucco":"Whitewall Heights","lodge":"Timberline Ridge Lodge","manor":"Highland Park Estate","azure":"Azure Bay Mansion","royal":"Royal Crest Palace","bldg":"Tech Tower \u2014 whole building","mf1":"Motorflies Skyhopper","s_mflies":"Motorflies Crew Lounge"}};
+const NM={"lv":["First Drive","Gas & Go","Downtown Loop","Hospital Dash","Taxi Shift","Speed Trap","Clean Driver","Harbor Run","Night Rush","Rainy Delivery","Perimeter Grand Prix","Blizzard Run","Supercar Sprint","City Tour","Ultimate Challenge","Mall Crawl","Medic Run","Resort Weekend","Dealer Circuit","Fuel Run","Arena Night","Storm Chaser","Coast to Coast","Blizzard Marathon","Legend of the Road"],"car":{"civic":"Honda Civic","corolla":"Toyota Corolla","accord":"Honda Accord","camry":"Toyota Camry","mx5":"Mazda MX-5","golf":"VW Golf GTI","wrx":"Subaru WRX","wrangler":"Jeep Wrangler","f150":"Ford F-150","model3":"Tesla Model 3","mustang":"Ford Mustang GT","supra":"Toyota GR Supra","charger":"Dodge Charger","corvette":"Chevrolet Corvette","m3":"BMW M3","gtr":"Nissan GT-R","p911":"Porsche 911 Turbo","plaid":"Tesla Model S Plaid","r8":"Audi R8 V10","g63":"Mercedes-AMG G63 G-Wagon","huracan":"Lamborghini Huracán","f488":"Ferrari 488","mclaren":"McLaren 720S","phantom":"Rolls-Royce Phantom","chiron":"Bugatti Chiron","fiat500":"Fiat 500","beetle":"Volkswagen Beetle","elantra":"Hyundai Elantra","prius":"Toyota Prius","mazda3":"Mazda 3","altima":"Nissan Altima","mini":"Mini Cooper S","crv":"Honda CR-V","rav4":"Toyota RAV4","outback":"Subaru Outback","odyssey":"Honda Odyssey","hilux":"Toyota Hilux","s2000":"Honda S2000","explorer":"Ford Explorer","z370":"Nissan 370Z","silverado":"Chevrolet Silverado","grandcherokee":"Jeep Grand Cherokee","tahoe":"Chevrolet Tahoe","camaro":"Chevrolet Camaro ZL1","landcruiser":"Toyota Land Cruiser","challenger":"Dodge Challenger Hellcat","ram":"Ram 1500 TRX","lotus":"Lotus Emira","escalade":"Cadillac Escalade","cybertruck":"Tesla Cybertruck","c63":"Mercedes-AMG C63","lc500":"Lexus LC 500","m5":"BMW M5","rrover":"Range Rover","rs6":"Audi RS6 Avant","sclass":"Mercedes S-Class","taycan":"Porsche Taycan Turbo S","mc20":"Maserati MC20","db11":"Aston Martin DB11","urus":"Lamborghini Urus","bentley":"Bentley Continental GT","cullinan":"Rolls-Royce Cullinan","aventador":"Lamborghini Aventador","fordgt":"Ford GT","revuelto":"Lamborghini Revuelto","sf90":"Ferrari SF90","veyron":"Bugatti Veyron","nevera":"Rimac Nevera","huayra":"Pagani Huayra","jesko":"Koenigsegg Jesko","yaris":"Toyota Yaris","kia_rio":"Kia Rio","focus":"Ford Focus ST","tucson":"Hyundai Tucson","sienna":"Toyota Sienna","bronco":"Ford Bronco","gt86":"Toyota GR86","ioniq5":"Hyundai Ioniq 5 N","e46":"BMW M2","amggt":"Mercedes-AMG GT","ftype":"Jaguar F-Type R","vantage":"Aston Martin Vantage","gt3rs":"Porsche 911 GT3 RS","temerario":"Lamborghini Temerario","artura":"McLaren Artura","p1":"McLaren P1","zonda":"Pagani Zonda R","valkyrie":"Aston Martin Valkyrie","regera":"Koenigsegg Regera","zenvo":"Zenvo TSR-S","sian":"Lamborghini Sián","veneno":"Lamborghini Veneno"}};
 const ROUTES=[
-  {id:'overview',t:'Overview',ic:'grid',m:1},{id:'history',t:'History',ic:'clock'},{id:'inbox',t:'Ideas & problems',ic:'inbox',short:'Inbox',m:1},
+  {id:'overview',t:'Overview',ic:'grid',m:1},{id:'history',t:'History',ic:'clock'},{id:'tools',t:'Player tools',ic:'wrench',short:'Tools'},{id:'inbox',t:'Ideas & problems',ic:'inbox',short:'Inbox',m:1},
   {id:'reports',t:'Reports & blocks',ic:'flag',short:'Reports'},{id:'players',t:'Players',ic:'users'},
   {id:'levels',t:'Level funnel',ic:'target',short:'Levels',m:1},{id:'play',t:'Modes & garage',ic:'car',short:'Play'},{id:'trackers',t:'Trackers',ic:'chart'},
   {id:'system',t:'Network & devices',ic:'wifi',short:'System',m:1},{id:'settings',t:'Settings',ic:'cog'}];
@@ -360,7 +362,7 @@ function signOut(){DB.del('kv','session');S.key=null;if(S.cs.length){S.cs.forEac
 
 /* ====================== network ====================== */
 const TOPICS=['motorx2/name/+','motorx2/hist/+','motorx2/gift/+/+','motorx2/idea/+','motorx2/ideastat/+','motorx2/dev/+','motorx2/room/+','motorx2/rep/+','motorx2/flags'];
-let dirty=0;const touch=()=>{clearTimeout(dirty);dirty=setTimeout(render,180);};
+let dirty=0;const touch=()=>{clearTimeout(dirty);dirty=setTimeout(()=>{const a=document.activeElement;if(route()==='tools'&&a&&V.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;render();},180);};
 function netStart(){
   if(S.cs.length)return;
   S.cs=MQ_BROKERS.map(u=>new MQG(u,onMsg));TOPICS.forEach(t=>S.cs.forEach(c=>c.sub(t)));
@@ -409,14 +411,16 @@ function evLine(e){
   let t;
   if(e.k==='erase')t=B(e.a)+' erased '+B(e.to)+(e.wipe?' and wiped their progress':'');
   else if(e.k==='lic')t=B(e.a)+' changed '+B(e.to)+'’s license: '+esc(e.d||'updated');
+  else if(e.k==='take')t=B(e.a)+' took '+B(fmt(e.amt||0)+' coins')+' from '+B(who);
+  else if(e.k==='msg')t=B(e.a)+' sent a message to '+B(who);
   else t=B(e.a)+' gave '+B(what)+' to '+B(who);
   if(e.m)t+=' <i>“'+esc(e.m)+'”</i>';
   return t;
 }
-const evIcon=e=>e.k==='pay'?['coin','']:e.k==='gift'?['gift','warm']:e.k==='erase'?['trash','red']:['card','grn'];
+const evIcon=e=>e.k==='pay'?['coin','']:e.k==='gift'?['gift','warm']:e.k==='take'?['coin','red']:e.k==='msg'?['bulb','warm']:e.k==='erase'?['trash','red']:['card','grn'];
 const evPlain=e=>{const d=document.createElement('div');d.innerHTML=evLine(e);return d.textContent;};
-const evKindName={pay:'Payments between players',gift:'Owner gifts',erase:'Erased users',lic:'License changes'};
-const evColors={pay:'#2b9bf4',gift:'#ff9f4a',erase:'#f0644b',lic:'#2ec4a0'};
+const evKindName={pay:'Payments between players',gift:'Owner gifts',take:'Coins taken',msg:'Messages sent',erase:'Erased users',lic:'License changes'};
+const evColors={pay:'#2b9bf4',gift:'#ff9f4a',take:'#e0a400',msg:'#8a6ff0',erase:'#f0644b',lic:'#2ec4a0'};
 const sortedEvents=()=>[...S.events.values()].sort((a,b)=>(b.ts||0)-(a.ts||0));
 const statOf=id=>S.stat.get(id)||{st:'new',note:''};
 
@@ -458,6 +462,7 @@ function greet(){const h=new Date().getHours();return h<5?'Good evening':h<12?'G
 const players=()=>[...S.names.values()];
 const newIdeas=()=>[...S.ideas.values()].filter(i=>stOf(i.id)==='new');
 
+const ITEMS_CARS=[["civic","Honda Civic"],["corolla","Toyota Corolla"],["accord","Honda Accord"],["camry","Toyota Camry"],["mx5","Mazda MX-5"],["golf","VW Golf GTI"],["wrx","Subaru WRX"],["wrangler","Jeep Wrangler"],["f150","Ford F-150"],["model3","Tesla Model 3"],["mustang","Ford Mustang GT"],["supra","Toyota GR Supra"],["charger","Dodge Charger"],["corvette","Chevrolet Corvette"],["m3","BMW M3"],["gtr","Nissan GT-R"],["p911","Porsche 911 Turbo"],["plaid","Tesla Model S Plaid"],["r8","Audi R8 V10"],["g63","Mercedes-AMG G63 G-Wagon"],["huracan","Lamborghini Huracán"],["f488","Ferrari 488"],["mclaren","McLaren 720S"],["phantom","Rolls-Royce Phantom"],["chiron","Bugatti Chiron"],["fiat500","Fiat 500"],["beetle","Volkswagen Beetle"],["elantra","Hyundai Elantra"],["prius","Toyota Prius"],["mazda3","Mazda 3"],["altima","Nissan Altima"],["mini","Mini Cooper S"],["crv","Honda CR-V"],["rav4","Toyota RAV4"],["outback","Subaru Outback"],["odyssey","Honda Odyssey"],["hilux","Toyota Hilux"],["s2000","Honda S2000"],["explorer","Ford Explorer"],["z370","Nissan 370Z"],["silverado","Chevrolet Silverado"],["grandcherokee","Jeep Grand Cherokee"],["tahoe","Chevrolet Tahoe"],["camaro","Chevrolet Camaro ZL1"],["landcruiser","Toyota Land Cruiser"],["challenger","Dodge Challenger Hellcat"],["ram","Ram 1500 TRX"],["lotus","Lotus Emira"],["escalade","Cadillac Escalade"],["cybertruck","Tesla Cybertruck"],["c63","Mercedes-AMG C63"],["lc500","Lexus LC 500"],["m5","BMW M5"],["rrover","Range Rover"],["rs6","Audi RS6 Avant"],["sclass","Mercedes S-Class"],["taycan","Porsche Taycan Turbo S"],["mc20","Maserati MC20"],["db11","Aston Martin DB11"],["urus","Lamborghini Urus"],["bentley","Bentley Continental GT"],["cullinan","Rolls-Royce Cullinan"],["aventador","Lamborghini Aventador"],["fordgt","Ford GT"],["revuelto","Lamborghini Revuelto"],["sf90","Ferrari SF90"],["veyron","Bugatti Veyron"],["nevera","Rimac Nevera"],["huayra","Pagani Huayra"],["jesko","Koenigsegg Jesko"],["yaris","Toyota Yaris"],["kia_rio","Kia Rio"],["focus","Ford Focus ST"],["tucson","Hyundai Tucson"],["sienna","Toyota Sienna"],["bronco","Ford Bronco"],["gt86","Toyota GR86"],["ioniq5","Hyundai Ioniq 5 N"],["e46","BMW M2"],["amggt","Mercedes-AMG GT"],["ftype","Jaguar F-Type R"],["vantage","Aston Martin Vantage"],["gt3rs","Porsche 911 GT3 RS"],["temerario","Lamborghini Temerario"],["artura","McLaren Artura"],["p1","McLaren P1"],["zonda","Pagani Zonda R"],["valkyrie","Aston Martin Valkyrie"],["regera","Koenigsegg Regera"],["zenvo","Zenvo TSR-S"],["sian","Lamborghini Sián"],["veneno","Lamborghini Veneno"]],ITEMS_PLANES=[["p1","Skylark S1"],["p2","Aerovane T4"],["p3","Falcon J90"],["p4","Meridian X1"]];
 /* ---------- aggregates from the anonymous device records ---------- */
 const DAY=864e5,devs=()=>[...S.dev.values()];
 const nice=id=>NM.car[id]||String(id).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -611,8 +616,93 @@ function vPlayers(){
   const stat=o=>o.la&&now-o.la<12*60000?'<span class="tag ok">Online now</span>':o.la?ago(now-o.la):'<span class="tag">No data yet</span>';
   return head('Players',fmt(players().length)+' usernames registered · '+players().filter(o=>o.la&&now-o.la<12*60000).length+' online now')+
   '<div class="card"><div class="tools"><input class="in" id="pQ" style="flex:1;min-width:160px" placeholder="Search a username" value="'+esc(L.q)+'"><select class="in" id="pSort"><option value="active"'+(L.sort==='active'?' selected':'')+'>Most recently active</option><option value="new"'+(L.sort==='new'?' selected':'')+'>Newest players</option><option value="name"'+(L.sort==='name'?' selected':'')+'>Name A to Z</option></select></div>'+
-  (P.length?'<div style="overflow-x:auto"><table class="t"><thead><tr><th>Player</th><th>Last active</th><th>Joined</th><th>Messages</th></tr></thead><tbody>'+P.slice(0,300).map(o=>{const m=[...S.ideas.values()].filter(i=>i.n.toLowerCase()===o.n.toLowerCase()).length;return '<tr class="cl" data-who="'+esc(o.n)+'"><td><b>'+esc(o.n)+'</b></td><td>'+stat(o)+'</td><td>'+(o.t?new Date(o.t).toLocaleDateString():'—')+'</td><td>'+(m||'—')+'</td></tr>';}).join('')+'</tbody></table></div><p class="hs" style="margin-top:10px">Tap a player to see everything they gave or received.</p>':'<div class="empty"><b>'+(S.names.size?'No matches':'Loading players…')+'</b>'+(S.names.size?'Try a different name.':'Usernames load from the game network in a few seconds.')+'</div>')+'</div>';
+  (P.length?'<div style="overflow-x:auto"><table class="t"><thead><tr><th>Player</th><th>Last active</th><th>Joined</th><th>Messages</th><th></th></tr></thead><tbody>'+P.slice(0,300).map(o=>{const m=[...S.ideas.values()].filter(i=>i.n.toLowerCase()===o.n.toLowerCase()).length;return '<tr class="cl" data-who="'+esc(o.n)+'"><td><b>'+esc(o.n)+'</b></td><td>'+stat(o)+'</td><td>'+(o.t?new Date(o.t).toLocaleDateString():'—')+'</td><td>'+(m||'—')+'</td><td><button class="btn sm" data-mng="'+esc(o.n)+'" style="color:var(--txt);background:rgba(255,255,255,.6)">Manage</button></td></tr>';}).join('')+'</tbody></table></div><p class="hs" style="margin-top:10px">Tap a player to see everything they gave or received.</p>':'<div class="empty"><b>'+(S.names.size?'No matches':'Loading players…')+'</b>'+(S.names.size?'Try a different name.':'Usernames load from the game network in a few seconds.')+'</div>')+'</div>';
 }
+
+/* ---------- player tools: actions signed with the owner key ---------- */
+const NAME_RE=/^[A-Za-z0-9_.\-]{3,14}$/,uKey=n=>String(n||'').toLowerCase(),rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const ITEMS={cars:ITEMS_CARS,planes:ITEMS_PLANES};
+const itemName=it=>{const [k,id]=String(it).split(':'),l=k==='car'?ITEMS.cars:ITEMS.planes,m=l.find(x=>x[0]===id);return m?m[1]:it;};
+const TIERN=['Learner Permit','Class D license','Pro license'];
+const findPlayer=v=>S.names.get('motorx2/name/'+uKey(String(v||'').trim().replace(/^@/,'')))||null;
+function histLicTxt(c){const a=[];if(c.tier!==undefined)a.push('set to '+(TIERN[c.tier]||'tier '+c.tier));if(c.susp===0)a.push('suspension removed');if(c.clear)a.push('tickets & points cleared');return a.join(', ');}
+async function ownerSend(kind,topic,g,hist,after){
+  const n=await signedPub(topic,g);
+  if(!n){toast('No network link yet. Wait a moment and try again.');return false;}
+  const h=Object.assign({id:g.id,k:kind,a:'MotorX Owner',ts:g.ts},hist);
+  await signedPub('motorx2/hist/'+g.id,h);addEvent(Object.assign({},h,{v:1}));
+  if(after)after();return true;
+}
+function toolWho(allowAll){
+  const v=(S.tool.who||'').trim();
+  if(allowAll&&(v==='*'||/^everyone$/i.test(v)))return {all:true};
+  if(!v){toast('Pick a player first');return null;}
+  const p=findPlayer(v);if(!p){toast('No player with that username. Pick one from the list.');return null;}
+  return {p,key:uKey(p.n)};
+}
+const amtOf=v=>{const a=Math.floor(+String(v).replace(/[, ]/g,''));return a>=1&&a<=1e12?a:0;};
+const T={
+  async give(all){const w=all?{all:true}:toolWho(false);if(!w)return;const amt=amtOf(S.tool.gAmt);if(!amt)return toast('Enter an amount from 1 to 1,000,000,000,000');
+    const note=(S.tool.gNote||'').trim().slice(0,60);
+    if(w.all&&!confirm('Give '+fmt(amt)+' coins to EVERY player?'))return;
+    const to=w.all?'*':w.key,g={id:rid(),to,amt,ts:Date.now(),m:note};
+    if(await ownerSend('gift','motorx2/gift/'+(w.all?'_all':to)+'/'+g.id,g,{to:w.all?'*':w.p.n,amt,m:note}))toast('Gave '+fmt(amt)+' coins to '+(w.all?'everyone':w.p.n));},
+  async take(){const w=toolWho(false);if(!w)return;const amt=amtOf(S.tool.tAmt);if(!amt)return toast('Enter an amount from 1 to 1,000,000,000,000');
+    const note=(S.tool.tNote||'').trim().slice(0,60);if(!confirm('Take '+fmt(amt)+' coins from '+w.p.n+'? Their balance never goes below zero.'))return;
+    const g={id:rid(),act:'take',to:w.key,amt,ts:Date.now(),m:note};
+    if(await ownerSend('take','motorx2/take/'+w.key+'/'+g.id,g,{to:w.p.n,amt,m:note}))toast('Took '+fmt(amt)+' coins from '+w.p.n);},
+  async item(){const w=toolWho(false);if(!w)return;const it=S.tool.item;if(!it)return toast('Pick a car or aircraft');
+    const note=(S.tool.iNote||'').trim().slice(0,60),g={id:rid(),to:w.key,amt:0,it,ts:Date.now(),m:note};
+    if(await ownerSend('gift','motorx2/gift/'+w.key+'/'+g.id,g,{to:w.p.n,it:itemName(it),m:note}))toast('Gave '+itemName(it)+' to '+w.p.n);},
+  async msg(all){const w=all?{all:true}:toolWho(false);if(!w)return;const m=(S.tool.mTx||'').trim().slice(0,140);if(!m)return toast('Type a message first');
+    if(w.all&&!confirm('Send this message to EVERY player?'))return;
+    const to=w.all?'*':w.key,g={id:rid(),act:'msg',to,ts:Date.now(),m};
+    if(await ownerSend('msg','motorx2/msg/'+(w.all?'_all':to)+'/'+g.id,g,{to:w.all?'*':w.p.n,m:m.slice(0,80)}))toast('Message sent');},
+  async lic(c){const w=toolWho(false);if(!w)return;const g=Object.assign({id:rid(),act:'lic',to:w.key,uid:w.p.id,ts:Date.now()},c);
+    if(await ownerSend('lic','motorx2/erase/'+w.key+'/'+g.id,g,{to:w.p.n,d:histLicTxt(c)}))toast('License updated for '+w.p.n);},
+  async erase(wipe){const w=toolWho(false);if(!w)return;
+    if(!confirm((wipe?'ERASE and WIPE PROGRESS of ':'Erase ')+w.p.n+'? '+(wipe?'Their username is freed and all their coins, cars and homes are deleted the next time they open the game.':'Their username is freed and they must choose a new one the next time they open the game.')+' This cannot be undone.'))return;
+    const g={id:rid(),act:'erase',to:w.key,uid:w.p.id,wipe:!!wipe,ts:Date.now()};
+    if(await ownerSend('erase','motorx2/erase/'+w.key+'/'+g.id,g,{to:w.p.n,wipe:wipe?1:0},()=>{netPub('motorx2/name/'+w.key,'',true);S.names.delete('motorx2/name/'+w.key);S.tool.who='';}))toast('Erased '+w.p.n+(wipe?' and wiped their progress':''));}
+};
+function whoHint(){
+  const t=S.tool,p=findPlayer(t.who),now=Date.now(),isAll=t.who==='*'||/^everyone$/i.test((t.who||'').trim());
+  return isAll?'Everyone is selected. Only “give coins” and “message” can go to everyone.':p?'<b>'+esc(p.n)+'</b> · '+(p.la?'last active '+ago(now-p.la):'no activity data yet')+(p.t?' · joined '+new Date(p.t).toLocaleDateString():''):(t.who?'No player has that username.':fmt(players().length)+' players registered.');
+}
+function vTools(){
+  const t=S.tool,P=players().sort((a,b)=>a.n.toLowerCase()<b.n.toLowerCase()?-1:1),p=findPlayer(t.who),now=Date.now(),isAll=t.who==='*'||/^everyone$/i.test((t.who||'').trim());
+  const inp=(id,ph,val,extra)=>'<input class="in" id="'+id+'" placeholder="'+ph+'" value="'+esc(val||'')+'" '+(extra||'')+' style="width:100%">';
+  const chips=(id)=>'<div class="chips" style="margin:8px 0">'+[1000,10000,100000,1000000,10000000].map(n=>'<button class="chip" data-amt="'+id+':'+n+'">'+short(n)+'</button>').join('')+'</div>';
+  const card=(title,sub,body)=>'<div class="card"><div class="ch"><div><h2>'+title+'</h2><p class="hs">'+sub+'</p></div></div>'+body+'</div>';
+  const opt=(l)=>l.map(x=>'<option value="'+x[2]+x[0]+'"'+(t.item===x[2]+x[0]?' selected':'')+'>'+esc(x[1])+'</option>').join('');
+  const recent=sortedEvents().filter(e=>/MotorX Owner/.test(e.a)).slice(0,8);
+  const mine=p?sortedEvents().filter(e=>uKey(e.to)===uKey(p.n)||uKey(e.a)===uKey(p.n)).slice(0,4):[];
+  return head('Player tools','Give or take coins, give cars, message, fix licenses or erase a player. Every action is signed with your owner key and saved in History.')+
+  '<div class="card" style="margin-bottom:14px"><label for="tWho"><b>Who is this for?</b></label><div class="tools" style="margin:8px 0 0"><input class="in" id="tWho" list="tWhoL" style="flex:1;min-width:180px" placeholder="Type or pick a username" value="'+esc(t.who||'')+'" autocomplete="off" autocapitalize="off"><datalist id="tWhoL">'+P.map(o=>'<option value="'+esc(o.n)+'">').join('')+'</datalist><button class="btn sm" id="tEvery" style="color:var(--txt);background:rgba(255,255,255,.6)">Everyone</button></div>'+
+   '<p class="hs" id="tHint" style="margin-top:8px">'+whoHint()+'</p>'+
+   (mine.length?mine.map(e=>'<div class="row" style="padding:6px 0"><div class="tx" style="font-size:12.5px">'+evLine(e)+'<div class="tm">'+ago(now-e.ts)+'</div></div></div>').join(''):'')+'</div>'+
+  '<div class="grid g2e">'+
+  card('Give coins','Added to their balance the next time they open the game.',inp('gAmt','Amount of coins',t.gAmt,'inputmode="numeric"')+chips('gAmt')+inp('gNote','Note they will see (optional)',t.gNote,'maxlength="60"')+'<div class="acts" style="margin-top:10px"><button class="btn dark" data-t="give">Give coins</button><button class="btn sm" data-t="giveAll" style="color:var(--txt);background:rgba(255,255,255,.6)">Give to everyone</button></div>')+
+  card('Take coins','Removed from their balance. It never goes below zero.',inp('tAmt','Amount of coins',t.tAmt,'inputmode="numeric"')+chips('tAmt')+inp('tNote','Reason they will see (optional)',t.tNote,'maxlength="60"')+'<div class="acts" style="margin-top:10px"><button class="btn dark" data-t="take" style="background:#b42a18;border-color:#b42a18">Take coins</button></div>')+
+  card('Give a car or aircraft','It appears in their garage.','<select class="in" id="iSel" style="width:100%"><option value="">Choose an item</option><optgroup label="Cars">'+opt(ITEMS.cars.map(x=>[x[0],x[1],'car:']))+'</optgroup><optgroup label="Aircraft">'+opt(ITEMS.planes.map(x=>[x[0],x[1],'plane:']))+'</optgroup></select><div style="height:8px"></div>'+inp('iNote','Note they will see (optional)',t.iNote,'maxlength="60"')+'<div class="acts" style="margin-top:10px"><button class="btn dark" data-t="item">Give item</button></div>')+
+  card('Send a message','Shows on their screen as a banner the next time they open the game.','<textarea class="in" id="mTx" rows="3" maxlength="140" placeholder="For example: Thanks for the great idea!">'+esc(t.mTx||'')+'</textarea><div class="acts" style="margin-top:10px"><button class="btn dark" data-t="msg">Send message</button><button class="btn sm" data-t="msgAll" style="color:var(--txt);background:rgba(255,255,255,.6)">Send to everyone</button></div>')+
+  card('Driver license','Fix their license without touching anything else.','<div class="acts"><button class="btn dark sm" data-lic="tier0">Learner Permit</button><button class="btn dark sm" data-lic="tier1">Class D</button><button class="btn dark sm" data-lic="tier2">Pro</button></div><div class="acts" style="margin-top:8px"><button class="btn sm" data-lic="susp" style="color:var(--txt);background:rgba(255,255,255,.6)">Remove suspension</button><button class="btn sm" data-lic="clear" style="color:var(--txt);background:rgba(255,255,255,.6)">Clear tickets &amp; points</button><button class="btn sm" data-lic="all" style="color:var(--txt);background:rgba(255,255,255,.6)">Pro + clean slate</button></div>')+
+  card('Erase a player','Frees their username. They are asked to choose a new one next time. This cannot be undone.','<div class="acts"><button class="btn dark" data-t="erase" style="background:#b42a18;border-color:#b42a18">Erase player</button><button class="btn dark" data-t="eraseW" style="background:#7a1a0e;border-color:#7a1a0e">Erase and wipe progress</button></div><p class="hs" style="margin-top:8px">Wiping also deletes their coins, cars and homes.</p>')+
+  '</div>'+
+  '<div class="card" style="margin-top:14px"><div class="ch"><div><h2>Your recent actions</h2><p class="hs">Everything you sent, newest first</p></div><button class="btn sm" data-go="history" style="color:var(--txt);background:rgba(255,255,255,.6)">Full history</button></div>'+(recent.length?recent.map(e=>'<div class="row"><div class="bub '+evIcon(e)[1]+'">'+ic(evIcon(e)[0])+'</div><div class="tx">'+evLine(e)+'<div class="tm">'+ago(now-e.ts)+'</div></div></div>').join(''):'<div class="empty"><b>Nothing sent yet</b>Actions you take here show up in this list.</div>')+'</div>';
+}
+function wireTools(){
+  const bind=(id,k)=>{const e=$(id);if(e)e.oninput=()=>{S.tool[k]=e.value;if(id==='tWho')toolHint();};};
+  bind('tWho','who');bind('gAmt','gAmt');bind('gNote','gNote');bind('tAmt','tAmt');bind('tNote','tNote');bind('iNote','iNote');bind('mTx','mTx');
+  $('iSel').onchange=e=>{S.tool.item=e.target.value;};
+  $('tEvery').onclick=()=>{S.tool.who='*';render();};
+  V.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.amt.split(':');S.tool[id]=n;$(id).value=n;});
+  V.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const k=b.dataset.t;b.disabled=true;try{
+    if(k==='give')await T.give(false);else if(k==='giveAll')await T.give(true);else if(k==='take')await T.take();else if(k==='item')await T.item();
+    else if(k==='msg')await T.msg(false);else if(k==='msgAll')await T.msg(true);else if(k==='erase')await T.erase(false);else if(k==='eraseW')await T.erase(true);}finally{b.disabled=false;}render();});
+  V.querySelectorAll('[data-lic]').forEach(b=>b.onclick=async()=>{const k=b.dataset.lic,c=k==='tier0'?{tier:0}:k==='tier1'?{tier:1}:k==='tier2'?{tier:2}:k==='susp'?{susp:0}:k==='clear'?{clear:1}:{tier:2,susp:0,clear:1};await T.lic(c);render();});
+}
+function toolHint(){const e=$('tHint');if(e)e.innerHTML=whoHint();}
 
 const TEMPLATES=[['App Store downloads','downloads','value'],['Ad revenue','$','value'],['Daily players','players','value'],['Bugs fixed','bugs','counter'],['App rating','stars','value'],['Ideas shipped','ideas','counter'],['Website visitors (Metricool)','visitors','value']];
 const TCOL=['#0e9fe0','#ff9f4a','#2ec4a0','#f0644b','#8a6ff0','#e0a400'];
@@ -670,9 +760,9 @@ function liveUi(){
 function render(){
   if(!S.key)return;
   const r=route();navHtml();liveUi();
-  const ae=document.activeElement,keep=ae&&ae.id&&['hQ','iQ','pQ','rQ','tName','tUnit','banTx'].includes(ae.id)?{id:ae.id,s:ae.selectionStart}:null;
+  const ae=document.activeElement,keep=ae&&ae.id&&['hQ','iQ','pQ','rQ','tName','tUnit','banTx','tWho','gAmt','gNote','tAmt','tNote','iNote','mTx'].includes(ae.id)?{id:ae.id,s:ae.selectionStart}:null;
   if(r==='trackers'&&S.open==='form'){/* keep form open across refreshes */}
-  V.innerHTML=({overview:vOverview,history:vHistory,inbox:vInbox,reports:vReports,players:vPlayers,levels:vLevels,play:vPlay,trackers:vTrackers,system:vSystem,settings:vSettings})[r]();
+  V.innerHTML=({overview:vOverview,history:vHistory,tools:vTools,inbox:vInbox,reports:vReports,players:vPlayers,levels:vLevels,play:vPlay,trackers:vTrackers,system:vSystem,settings:vSettings})[r]();
   if(r==='trackers'&&S.open==='form')$('tForm').classList.remove('hide');
   wire(r);
   if(keep){const el=$(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(_){}}}
@@ -696,9 +786,11 @@ function wire(r){
       setStat(bar.dataset.id,b.dataset.st,undefined);}));
     V.querySelectorAll('[data-note]').forEach(inp=>{inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};inp.onchange=()=>setStat(inp.dataset.note,undefined,inp.value);});
   }
+  if(r==='tools')wireTools();
   if(r==='reports')$('rQ').oninput=e=>{S.rep.q=e.target.value;render();};
   if(r==='players'){
     $('pQ').oninput=e=>{S.pl.q=e.target.value;render();};$('pSort').onchange=e=>{S.pl.sort=e.target.value;render();};
+    V.querySelectorAll('[data-mng]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.tool.who=b.dataset.mng;go('tools');});
     V.querySelectorAll('tr[data-who]').forEach(tr=>tr.onclick=()=>{S.hist.q=tr.dataset.who;S.hist.n=80;S.hist.kind='all';S.hist.who='all';go('history');});
   }
   if(r==='trackers')wireTrackers();
