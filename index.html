@@ -376,6 +376,17 @@ body.ctlMin #speedo{bottom:calc(var(--u)*40)}
 .mc button{background:#2563eb;color:#fff;border:0;border-radius:calc(var(--u)*8);padding:calc(var(--u)*9) calc(var(--u)*14);font-weight:700;cursor:pointer;font-size:calc(var(--u)*13)}
 .mc button:disabled{background:#374151;color:#9ca3af}
 #sTabs{display:flex;gap:calc(var(--u)*6);margin:calc(var(--u)*4) 0 calc(var(--u)*10)}#sTabs button{flex:1;padding:calc(var(--u)*9) calc(var(--u)*4);border-radius:calc(var(--u)*10);border:1px solid #374151;background:#1f2937;color:#cbd5e1;font:700 calc(var(--u)*13) system-ui;cursor:pointer;white-space:nowrap}#sTabs button.on{background:#0369a1;border-color:#38bdf8;color:#fff}#sPanel .sHid{display:none!important}
+#sPanel .sH{margin:calc(var(--u)*14) calc(var(--u)*3) calc(var(--u)*6);font:700 calc(var(--u)*12) system-ui;color:#93a4bd}
+#sPanel .row{display:flex;align-items:center;flex-wrap:nowrap;gap:calc(var(--u)*8);margin:0 0 calc(var(--u)*6);padding:calc(var(--u)*7) calc(var(--u)*9);background:#0f1829;border:1px solid #1f2b44;border-radius:calc(var(--u)*12);font:600 calc(var(--u)*14) system-ui;color:#e5e7eb}
+#sPanel .row.wrap{flex-wrap:wrap}
+#sPanel .row:has(>.chip:only-child){background:none;border:0;padding:0}#sPanel .row:has(>.chip:only-child)>.chip{background:#111b2e;border:1px solid #1f2b44}
+#sPanel .lbl{flex:1;min-width:0}
+#sPanel .seg2{display:flex;gap:calc(var(--u)*5)}#sPanel .seg2.full{flex:1}#sPanel .seg2.full .chip{flex:1}
+#sPanel .row .chip{box-shadow:none;background:#1c2536}#sPanel .row .chip.on{background:#0369a1}
+#sPanel .row>.chip:only-child{flex:1;text-align:left;padding:calc(var(--u)*10) calc(var(--u)*12)}
+#sPanel .row input[type=range]{flex:1;min-width:0}#sPanel .tl{min-width:calc(var(--u)*56);text-align:right;opacity:.85}
+#sPanel .hint{font-size:calc(var(--u)*11.5);opacity:.65;line-height:1.4;margin:calc(var(--u)*2) calc(var(--u)*4) calc(var(--u)*4)}
+#sPanel #about{font-size:calc(var(--u)*11);opacity:.6}
 #sPanel{left:50%;transform:translateX(-50%);top:calc(var(--u)*8);bottom:calc(var(--u)*8);width:calc(var(--u)*440);max-width:98vw}
 .row{display:flex;gap:calc(var(--u)*8);margin:calc(var(--u)*8) 0;align-items:center;flex-wrap:wrap;font-size:calc(var(--u)*14)}
 .chip{padding:calc(var(--u)*9) calc(var(--u)*14);border-radius:calc(var(--u)*10);background:#1f2937;border:1px solid #374151;color:#fff;cursor:pointer;font-size:calc(var(--u)*14)}
@@ -647,25 +658,38 @@ input[type=range]{width:calc(var(--u)*220)}
 <div class="modal" id="settings"><div class="panel" id="sPanel">
   <button class="xbtn" id="sClose">✕</button><h2>⚙️ Settings</h2>
   <div id="sTabs"><button data-t="play">🚗 Play</button><button data-t="world">🌤 World</button><button data-t="acct">👤 Account</button><button data-t="about">ℹ️ About</button></div>
-  <div data-c="world" class="row">Weather:
-    <button class="chip" data-w="clear">☀️ Clear</button><button class="chip" data-w="rain">🌧 Rain</button><button class="chip" data-w="snow">❄️ Snow</button></div>
-  <div data-c="world" class="row">Time: <input type="range" id="tSlider" min="0" max="24" step="0.25"> <span id="tLabel"></span></div>
-  <div data-c="world" class="row"><label><input type="checkbox" id="tAuto" checked> Day/night cycle runs automatically</label></div>
-  <div data-c="play" class="row">Units: <button class="chip" id="uMph">mph</button><button class="chip" id="uKmh">km/h</button></div>
-  <div data-c="play" class="row">Camera: <button class="chip" id="vChase">Chase</button><button class="chip" id="vCock">Inside car</button></div>
-  <div data-c="play" class="row"><button class="chip" id="chMode">🔁 Change mode</button></div>
-  <div data-c="play" class="row" id="gcRow" style="display:none"><button class="chip" id="gcB">🎮 Game Center (leaderboards &amp; achievements)</button></div>
+  <div class="sH" data-c="play">Driving</div>
+  <div data-c="play" class="row"><span class="lbl">Speed units</span><span class="seg2"><button class="chip" id="uMph">mph</button><button class="chip" id="uKmh">km/h</button></span></div>
+  <div data-c="play" class="row"><span class="lbl">Camera</span><span class="seg2"><button class="chip" id="vChase">Chase</button><button class="chip" id="vCock">Inside car</button></span></div>
   <div data-c="play" class="row"><button class="chip" id="gfxB">✨ Graphics: High</button></div>
+  <div class="sH" data-c="play">Go somewhere</div>
+  <div data-c="play" class="row"><button class="chip" id="chMode">🔁 Change mode</button></div>
   <div data-c="play" class="row"><button class="chip" id="njB">🗽 Go to MotorCities (NJ)</button></div>
-  <div data-c="about" class="row"><button class="chip" id="credB">ℹ️ Credits</button></div>
-  <div data-c="acct" class="row"><button class="chip" id="payB">💸 Send coins to a username</button></div>
-  <div data-c="acct" class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
-  <div data-c="about" id="about" style="font-size:11px;opacity:.7;line-height:1.35;margin:8px 0"></div>
+  <div data-c="play" class="row" id="gcRow" style="display:none"><button class="chip" id="gcB">🎮 Game Center (leaderboards &amp; achievements)</button></div>
+  <div data-c="play" class="hint">Keyboard: arrows or WASD to drive. Hold S / Space (brake) and press 1-4 for P R N D.</div>
+
+  <div class="sH" data-c="world">Weather</div>
+  <div data-c="world" class="row"><span class="seg2 full"><button class="chip" data-w="clear">☀️ Clear</button><button class="chip" data-w="rain">🌧 Rain</button><button class="chip" data-w="snow">❄️ Snow</button></span></div>
+  <div class="sH" data-c="world">Time of day</div>
+  <div data-c="world" class="row"><input type="range" id="tSlider" min="0" max="24" step="0.25"> <span id="tLabel" class="tl"></span></div>
+  <div data-c="world" class="row"><label class="lbl" style="display:flex;align-items:center;gap:calc(var(--u)*8)"><input type="checkbox" id="tAuto" checked> Day/night cycle runs automatically</label></div>
+
+  <div class="sH" data-c="acct">Your account</div>
+  <div data-c="acct" class="row" id="sPayRow"><button class="chip" id="payB">💸 Send coins to a username</button></div>
   <div data-c="acct" class="row"><button class="chip" id="restoreB2">↻ Restore Purchases</button></div>
-  <div data-c="about" class="row"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
-  <div data-c="about" class="row">Usage statistics: <button class="chip" id="anaB">On</button> <span style="font-size:11px;opacity:.7">anonymous visit &amp; play statistics</span></div>
-  <div data-c="about" class="row"><button class="chip" id="reset" style="background:#7f1d1d">Reset progress &amp; delete my data</button></div>
-  <div data-c="play" style="font-size:12px;opacity:.7;margin-top:8px">Keyboard: arrows or WASD to drive. Hold S / Space (brake) and press 1-4 for P R N D.</div>
+  <div class="sH" data-c="acct">Talk to us</div>
+  <div data-c="acct" class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
+
+  <div class="sH" data-c="about">Legal</div>
+  <div data-c="about" class="row wrap"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
+  <div class="sH" data-c="about">Privacy</div>
+  <div data-c="about" class="row"><span class="lbl">Usage statistics</span><button class="chip" id="anaB">On</button></div>
+  <div data-c="about" class="hint">Anonymous visit &amp; play statistics. They help fix problems and improve the game, and are never linked to your name.</div>
+  <div class="sH" data-c="about">About MotorX</div>
+  <div data-c="about" class="row"><button class="chip" id="credB">ℹ️ Credits</button></div>
+  <div data-c="about" id="about" class="hint"></div>
+  <div class="sH" data-c="about">Danger zone</div>
+  <div data-c="about" class="row"><button class="chip" id="reset" style="background:#7f1d1d;border-color:#b91c1c">Reset progress &amp; delete my data</button></div>
 </div></div>
 
 <div class="modal" id="payM"><div class="panel" id="payP" style="left:50%;transform:translateX(-50%);top:calc(var(--u)*8);width:calc(var(--u)*400);max-width:96vw;max-height:calc(100% - var(--u)*16)">
@@ -8797,8 +8821,8 @@ $x('usrOk').onclick=()=>{
 };
 $x('usrI').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$x('usrOk').click();});
 function userUi(){const e=$x('unameL');if(e)e.textContent=save.user?save.user.name:'—';}
-(function(){const row=document.createElement('div');row.className='row';row.dataset.c='acct';row.innerHTML='Username: <b id="unameL"></b> <button class="chip" id="unameB">Change</button>';
-  const a=$('about');a.parentNode.insertBefore(row,a);$('unameB').onclick=()=>openUser(true);userUi();sTab('play');})();
+(function(){const row=document.createElement('div');row.className='row';row.dataset.c='acct';row.innerHTML='<span class="lbl">Username: <b id="unameL"></b></span> <button class="chip" id="unameB">Change</button>';
+  const a=$('sPayRow');a.parentNode.insertBefore(row,a);$('unameB').onclick=()=>openUser(true);userUi();sTab('play');})();
 /* hidden entrance: tap the version text 7 times, then tap the Settings title 3 times */
 let _tap=0,_tapT=0,_arm=0,_t2=0,_t2T=0;
 $('about').addEventListener('click',()=>{const n=Date.now();_tap=n-_tapT<1500?_tap+1:1;_tapT=n;if(_tap>=7){_arm=n+9000;_tap=0;}});
