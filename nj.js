@@ -168,13 +168,14 @@ function boxB(B,cx,y0,cz,w,h,d,rgb,uv){
   const F=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],0,0,1],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],0,0,-1],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],1,0,0],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],-1,0,0],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],0,1,0]];
   for(const f of F){const k=B.p.length/3;for(let q=0;q<4;q++)B.v(f[q][0],f[q][1],f[q][2],f[4],f[5],f[6],rgb[0],rgb[1],rgb[2],uv?(q===1||q===2?w/16:0):0,uv?(q>=2?h/13.2:0):0);tri(B,k,k+1,k+2,f[4],f[5],f[6]);tri(B,k,k+2,k+3,f[4],f[5],f[6]);}
 }
-function lamps(F,L,G,pts,w){
+function lamps(F,L,G,pts,w,ok){
   const n=pts.length/2;let acc=0,next=14,side=1;
   for(let i=0;i<n-1;i++){
     const x0=pts[i*2],z0=pts[i*2+1],x1=pts[i*2+2],z1=pts[i*2+3],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.1)continue;
     const tx=dx/len,tz=dz/len;
     while(acc+len>=next){
       const f=(next-acc)/len,px=x0+dx*f,pz=z0+dz*f,off=(w/2+1.3)*side,lx=px-tz*off,lz=pz+tx*off;
+      if(ok&&!ok(lx,lz)){side=-side;next+=44;continue;}
       boxB(F,lx,0,lz,.16,7.2,.16,[.25,.26,.28]);
       boxB(L,lx-(-tz*side)*-.0+(-tz)*(-side)*.0,7.1,lz,.8,.18,.8,[1,.92,.7]);
       // glow pool on the road under the lamp
@@ -210,6 +211,28 @@ function beam(B,x0,y0,z0,x1,y1,z1,w,rgb){
   tri(B,k,k+1,k+2,0,1,0);tri(B,k,k+2,k+3,0,1,0);tri(B,k,k+1,k+2,0,-1,0);tri(B,k,k+2,k+3,0,-1,0);
   const m=B.v(x0,y0+h,z0,px,0,pz,rgb[0],rgb[1],rgb[2]);B.v(x0,y0-h,z0,px,0,pz,rgb[0],rgb[1],rgb[2]);B.v(x1,y1-h,z1,px,0,pz,rgb[0],rgb[1],rgb[2]);B.v(x1,y1+h,z1,px,0,pz,rgb[0],rgb[1],rgb[2]);
   tri(B,m,m+1,m+2,px,0,pz);tri(B,m,m+2,m+3,px,0,pz);tri(B,m,m+1,m+2,-px,0,-pz);tri(B,m,m+2,m+3,-px,0,-pz);
+}
+/* ---------- parked cars (low-poly, baked into the tile mesh) ---------- */
+const CAR_COL=[[.78,.8,.83],[.1,.11,.13],[.55,.1,.1],[.12,.28,.55],[.85,.85,.85],[.3,.32,.36],[.17,.42,.28],[.82,.68,.2],[.45,.47,.5],[.6,.35,.15]];
+// box rotated about Y; local z is the car's length (forward), local x its width. No bottom face.
+function obox(B,cx,cz,y0,w,h,d,yaw,rgb,top,lz0){
+  const sn=Math.sin(yaw),cs=Math.cos(yaw),hx=w/2,hz=d/2,off=lz0||0;
+  const P=(lx,lz)=>[cx+lx*cs+(lz+off)*sn,cz-lx*sn+(lz+off)*cs];
+  const c=[P(-hx,-hz),P(hx,-hz),P(hx,hz),P(-hx,hz)],y1=y0+h,tp=top||rgb;
+  const side=(a,b,nx,nz)=>{const A=c[a],Bq=c[b];const k=B.v(A[0],y0,A[1],nx,0,nz,rgb[0],rgb[1],rgb[2]);B.v(Bq[0],y0,Bq[1],nx,0,nz,rgb[0],rgb[1],rgb[2]);B.v(Bq[0],y1,Bq[1],nx,0,nz,rgb[0],rgb[1],rgb[2]);B.v(A[0],y1,A[1],nx,0,nz,rgb[0],rgb[1],rgb[2]);tri(B,k,k+1,k+2,nx,0,nz);tri(B,k,k+2,k+3,nx,0,nz);};
+  side(0,1,-sn,-cs);side(1,2,cs,-sn);side(2,3,sn,cs);side(3,0,-cs,sn);
+  const k=B.v(c[0][0],y1,c[0][1],0,1,0,tp[0],tp[1],tp[2]);for(let q=1;q<4;q++)B.v(c[q][0],y1,c[q][1],0,1,0,tp[0],tp[1],tp[2]);
+  tri(B,k,k+1,k+2,0,1,0);tri(B,k,k+2,k+3,0,1,0);
+}
+function parkedCar(B,cx,cz,yaw,kind,rgb){
+  const L=[4.5,4.8,3.9][kind],W=[1.8,1.95,1.7][kind],bh=[.62,.78,.62][kind],ch=[.55,.68,.6][kind],cd=[.5,.62,.58][kind]*L,co=[-.2,-.3,-.35][kind];
+  const glass=[.13,.17,.22],tire=[.05,.05,.06];
+  obox(B,cx,cz,.3,W,bh,L,yaw,rgb);
+  obox(B,cx,cz,.3+bh,W*.88,ch,cd,yaw,glass,rgb,co);
+  obox(B,cx,cz,0,W+.1,.62,.64,yaw,tire,null,L*.31);
+  obox(B,cx,cz,0,W+.1,.62,.64,yaw,tire,null,-L*.31);
+  obox(B,cx,cz,.62,W*.82,.14,.08,yaw,[1,.95,.72],null,L/2+.02);
+  obox(B,cx,cz,.62,W*.82,.14,.08,yaw,[.75,.05,.05],null,-L/2-.02);
 }
 /* ---------- tile build ---------- */
 function polyPts(a){const o=new Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/10;return o;}
@@ -417,14 +440,39 @@ function buildTile(key,data){
     const cx=ox+a*cs,cz=oz+b*cs;
     if(landAt(cx+cs/2,cz+cs/2)){
       const dn=dens.get(a+','+b)||0;
-      const gc=dn>0?col(0x6f726d,.5,hash(Math.floor(cx/cs),Math.floor(cz/cs))):col(0x4d7a3f,1,hash(Math.floor(cx/cs),Math.floor(cz/cs)));
+      const gc=dn>0?col(0x6f726d,.18,hash(Math.floor(cx/cs),Math.floor(cz/cs))):col(0x4d7a3f,.45,hash(Math.floor(cx/cs),Math.floor(cz/cs)));
       const k=F.v(a*cs,0,b*cs,0,1,0,gc[0],gc[1],gc[2]);F.v((a+1)*cs,0,b*cs,0,1,0,gc[0],gc[1],gc[2]);F.v((a+1)*cs,0,(b+1)*cs,0,1,0,gc[0],gc[1],gc[2]);F.v(a*cs,0,(b+1)*cs,0,1,0,gc[0],gc[1],gc[2]);
       tri(F,k,k+1,k+2,0,1,0);tri(F,k,k+2,k+3,0,1,0);
     }
   }
-  for(const p of data.p||[])polyFlat(F,polyPts(p),.015,col(0x3f7a38,.6,Math.random()));
+  for(const p of data.p||[])polyFlat(F,polyPts(p),.015,col(0x3f7a38,.25,.5));
   for(const p of data.w||[])polyFlat(F,polyPts(p),.025,col(0x2f6b99,0,0));
   for(const l of data.l||[])ribbon(F,polyPts(l),1.6,.035,col(0x2a2a2d,0,0));
+  // ---- road index: every drawn road with its real width, so props never land on asphalt ----
+  const RI=new Map((data.r||[]).map((r,i)=>[r,i]));
+  const RG=new Map(),JNS=[];
+  const rgKey=(a,b)=>a+','+b;
+  {const jm=new Map();
+   (data.r||[]).forEach((r,ri)=>{const t=r[0],ln=r[1],fl=r[2];if((fl&4)||t>13)return;
+    let w=ROAD_W[t]||5;if(ln)w=Math.max(w,ln*4.8);if(!(fl&1)&&t<=3)w=Math.max(w,12);
+    const a=polyPts(r[3]);
+    for(let q=0;q<a.length;q+=2){const k=Math.round(a[q]/3)+','+Math.round(a[q+1]/3);let e=jm.get(k);if(!e){e={x:a[q],z:a[q+1],ids:new Set(),w:0};jm.set(k,e);}e.ids.add(ri);e.w=Math.max(e.w,w);}
+    if(fl&2)return; // bridges are overhead
+    const pad=w/2+4;
+    for(let q=0;q+3<a.length;q+=2){
+      const sg={ri,w,x0:a[q],z0:a[q+1],x1:a[q+2],z1:a[q+3]};
+      const bx0=Math.floor((Math.min(sg.x0,sg.x1)-pad)/16),bx1=Math.floor((Math.max(sg.x0,sg.x1)+pad)/16),bz0=Math.floor((Math.min(sg.z0,sg.z1)-pad)/16),bz1=Math.floor((Math.max(sg.z0,sg.z1)+pad)/16);
+      for(let i=bx0;i<=bx1;i++)for(let j=bz0;j<=bz1;j++){const kk=rgKey(i,j);let l=RG.get(kk);if(!l){l=[];RG.set(kk,l);}l.push(sg);}
+    }});
+   for(const e of jm.values())if(e.ids.size>=2)JNS.push({x:e.x,z:e.z,r:e.w/2+9});}
+  // true if (x,z) is within m metres of the edge of any drawn road except `excl`
+  const onRoad=(x,z,excl,m)=>{const l=RG.get(rgKey(Math.floor(x/16),Math.floor(z/16)));if(!l)return false;
+    for(let q=0;q<l.length;q++){const s=l[q];if(s.ri===excl)continue;
+      const dx=s.x1-s.x0,dz=s.z1-s.z0,L2=dx*dx+dz*dz;let u=L2>0?((x-s.x0)*dx+(z-s.z0)*dz)/L2:0;u=u<0?0:u>1?1:u;
+      const ex=x-(s.x0+dx*u),ez=z-(s.z0+dz*u);const R=s.w/2+m;if(ex*ex+ez*ez<R*R)return true;}
+    return false;};
+  const nearJn=(x,z,extra)=>{for(let q=0;q<JNS.length;q++){const j=JNS[q],R=j.r+extra;if((x-j.x)*(x-j.x)+(z-j.z)*(z-j.z)<R*R)return true;}return false;};
+  const nearEdge=(x,z,m)=>x<m||z<m||x>T-m||z>T-m;
   // sidewalks first (under the asphalt)
   for(const r of data.r||[]){
     const t=r[0],fl=r[2];if(t<4||t>13||(fl&6))continue;
@@ -442,7 +490,7 @@ function buildTile(key,data){
     const pts=polyPts(r[3]),ys=r[4]?polyPts(r[4]):null;
     ribbon(F,pts,w,y,col(ROAD_COL[t]||0x4a4d52,0,0),ys);
     if(ys){deckExtras(F,pts,ys,w);br.push({pts:pts.map((v,q)=>v+((q&1)?oz:ox)),ys,w});}
-    if(t<=8&&!ys)lamps(F,Lm,Gl,pts,w);
+    if(t<=8&&!ys){const me=RI.get(r);lamps(F,Lm,Gl,pts,w,(x,z)=>!nearEdge(x,z,3)&&!onRoad(x,z,me,.9)&&!nearJn(x,z,-6));}
     if(!(fl&1)&&t<=12&&t>=2)ribbon(F,pts,.2,y+.01,col(0xd6b53a,0,0),ys);
     else if((fl&1)&&t<=3)ribbon(F,pts,.16,y+.01,col(0xe8e8e8,0,0),ys);
   }
@@ -477,6 +525,7 @@ function buildTile(key,data){
       col2.push({x0:x0+ox,x1:x1+ox,z0:z0+oz,z1:z1+oz,p:pts,ox,oz});
     }
   }
+  const inBld=(x,z)=>{const wx=x+ox,wz=z+oz;for(let q=0;q<col2.length;q++){const b=col2[q];if(wx<b.x0-.5||wx>b.x1+.5||wz<b.z0-.5||wz>b.z1+.5)continue;if(inPoly(wx-b.ox,wz-b.oz,b.p))return true;}return false;};
   const cellsOut=[],doorsOut=[];
   for(const[,c]of cellMap)for(const pl of c.items){const fx=Math.sin(pl.th),fz=Math.cos(pl.th),k=pl.md.d*pl.sz/2+.7;doorsOut.push({x:ox+pl.cx+fx*k,z:oz+pl.cz+fz*k,fx,fz,shop:pl.shop,md:pl.md,h:pl.wall});}
   for(const[,c]of cellMap){
@@ -510,8 +559,7 @@ function buildTile(key,data){
       const x0=pts[i*2],z0=pts[i*2+1],dx=pts[i*2+2]-x0,dz=pts[i*2+3]-z0,len=Math.hypot(dx,dz);if(len<.1)continue;const tx=dx/len,tz=dz/len;
       while(acc+len>=next){
         const f=(next-acc)/len,off=(w/2+3.4)*side,x=x0+dx*f-tz*off,z=z0+dz*f+tx*off,wx=x+ox,wz=z+oz;
-        let bad=!landAt(wx,wz);
-        if(!bad)for(let q=0;q<col2.length;q++){const b=col2[q];if(wx<b.x0-1||wx>b.x1+1||wz<b.z0-1||wz>b.z1+1)continue;if(inPoly(wx-b.ox,wz-b.oz,b.p)){bad=true;break;}}
+        let bad=!landAt(wx,wz)||nearEdge(x,z,3)||onRoad(x,z,-1,.8)||inBld(x,z);
         if(!bad){
           beam(F,x,0,z,x,9.2,z,.3,[.26,.19,.13]);
           beam(F,x-tz*1.1,8.7,z+tx*1.1,x+tz*1.1,8.7,z-tx*1.1,.14,[.22,.16,.1]);
@@ -527,28 +575,67 @@ function buildTile(key,data){
       acc+=len;
     }
   }
-  // street trees along local roads
+  // street trees: an even row on both sides of local streets, kept off every road, junction and building
+  const treePts=[];
   for(const r of data.r||[]){
     const t=r[0],fl=r[2];if(t<8||t>12||(fl&6))continue;
-    const pts=polyPts(r[3]),w=ROAD_W[t]||6;let acc=0,next=9+hash(pts[0]|0,pts[1]|0)*10,side=1;
+    const me=RI.get(r),pts=polyPts(r[3]),w=ROAD_W[t]||6;let acc=0,next=14+hash(pts[0]|0,pts[1]|0)*8;
     for(let i=0;i<pts.length/2-1;i++){
       const x0=pts[i*2],z0=pts[i*2+1],dx=pts[i*2+2]-x0,dz=pts[i*2+3]-z0,len=Math.hypot(dx,dz);if(len<.1)continue;const tx=dx/len,tz=dz/len;
       while(acc+len>=next){
-        const f=(next-acc)/len,off=(w/2+2.5)*side,x=x0+dx*f-tz*off,z=z0+dz*f+tx*off;
-        let bad=false;const wx=x+ox,wz=z+oz;
-        for(let q=0;q<col2.length;q++){const b=col2[q];if(wx<b.x0-1||wx>b.x1+1||wz<b.z0-1||wz>b.z1+1)continue;if(inPoly(wx-b.ox,wz-b.oz,b.p)){bad=true;break;}}
-        if(!bad&&landAt(wx,wz)){
-          const h=hash(Math.floor(wx*7),Math.floor(wz*7)),r2=2+h*1.3,cc=col(0x2f6f2c,1,h);
+        const f=(next-acc)/len;
+        for(const side of[1,-1]){
+          const off=(w/2+2.5)*side,x=x0+dx*f-tz*off,z=z0+dz*f+tx*off,wx=x+ox,wz=z+oz;
+          if(nearEdge(x,z,8)||!landAt(wx,wz)||onRoad(x,z,me,2.2)||nearJn(x,z,2)||inBld(x,z))continue;
+          const h=hash(Math.floor(wx*7),Math.floor(wz*7)),r2=2+h*1.1,cc=col(0x2f6f2c,.7,h);
+          treePts.push([x,z]);
           boxB(F,x,0,z,.35,2.6,.35,[.28,.2,.12]);
           const kk=F.v(x,2.4+r2*.9,z,0,1,0,cc[0]*1.15,cc[1]*1.15,cc[2]*1.15);
           const ring=[];for(let a2=0;a2<6;a2++){const an=a2*Math.PI/3;ring.push(F.v(x+Math.cos(an)*r2,2.4,z+Math.sin(an)*r2,0,.6,0,cc[0],cc[1],cc[2]));}
           for(let a2=0;a2<6;a2++){tri(F,kk,ring[a2],ring[(a2+1)%6],0,1,0);}
           const kb=F.v(x,1.6,z,0,-1,0,cc[0]*.6,cc[1]*.6,cc[2]*.6);for(let a2=0;a2<6;a2++){tri(F,kb,ring[a2],ring[(a2+1)%6],0,-1,0);}
         }
-        side=-side;next+=20+hash(Math.floor(wx),Math.floor(wz))*14;
+        next+=30;
       }
       acc+=len;
     }
+  }
+  // parked cars along the kerb of local streets (solid: you can hit them)
+  {
+    let nCars=0;
+    for(const r of data.r||[]){
+      const t=r[0],fl=r[2];if(!(t===8||t===10||t===11)||(fl&6)||nCars>=230)continue;
+      const me=RI.get(r),pts=polyPts(r[3]),w=ROAD_W[t]||6,n=pts.length/2,one=!!(fl&1);
+      const cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(pts[i*2]-pts[i*2-2],pts[i*2+1]-pts[i*2-1]));
+      const total=cum[n-1];if(total<18)continue;
+      const at=s=>{s=Math.max(0,Math.min(total,s));let i=1;while(i<n-1&&cum[i]<s)i++;const l=(cum[i]-cum[i-1])||1,u=(s-cum[i-1])/l;return[pts[i*2-2]+(pts[i*2]-pts[i*2-2])*u,pts[i*2-1]+(pts[i*2+1]-pts[i*2-1])*u];};
+      for(const side of[1,-1]){
+        let k=0,run=0;const seed=Math.floor(pts[0]*13+pts[1]*7+ox*3+oz*5+side*101);
+        const rnd=()=>hash(seed,k++);
+        for(let s0=9;s0<total-9&&nCars<230;s0+=6.8){
+          if(run>0)run--;else if(rnd()<.30)run=1+Math.floor(rnd()*3);
+          if(run<=0)continue;
+          const A=at(s0-2.3),B=at(s0+2.3),M0=at(s0);
+          const tx=B[0]-A[0],tz=B[1]-A[1],L=Math.hypot(tx,tz);if(L<3)continue;
+          const ux=tx/L,uz=tz/L,mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;
+          if(Math.hypot(M0[0]-mx,M0[1]-mz)>.3)continue; // only on straight stretches
+          const nx=-uz,nz=ux,off=(w/2-.95)*side,cx=mx+nx*off,cz=mz+nz*off;
+          if(nearEdge(cx,cz,10)||!landAt(cx+ox,cz+oz)||nearJn(cx,cz,0)||onRoad(cx,cz,me,2.6)||inBld(cx,cz)||inBld(cx+ux*2.4,cz+uz*2.4)||inBld(cx-ux*2.4,cz-uz*2.4))continue;
+          let near=false;for(let q=0;q<treePts.length;q++){const p=treePts[q];if((p[0]-cx)**2+(p[1]-cz)**2<5){near=true;break;}}
+          if(near)continue;
+          // face the way traffic travels on this side of the road (drive on the right)
+          const dirS=(one||side>0)?1:-1,yaw=Math.atan2(ux*dirS,uz*dirS);
+          const h1=hash(Math.floor((cx+ox)*5),Math.floor((cz+oz)*5)),kind=h1<.55?0:h1<.82?1:2;
+          parkedCar(F,cx,cz,yaw,kind,CAR_COL[Math.floor(hash(Math.floor((cx+ox)*3),Math.floor((cz+oz)*3)+9)*CAR_COL.length)%CAR_COL.length]);
+          const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=fz,rz=-fx,hl=2.35,hw=1.0,pp=[];
+          for(const[a,b2]of[[-1,-1],[1,-1],[1,1],[-1,1]])pp.push(cx+fx*hl*b2+rx*hw*a,cz+fz*hl*b2+rz*hw*a);
+          let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let q=0;q<8;q+=2){x0=Math.min(x0,pp[q]);x1=Math.max(x1,pp[q]);z0=Math.min(z0,pp[q+1]);z1=Math.max(z1,pp[q+1]);}
+          col2.push({x0:x0+ox,x1:x1+ox,z0:z0+oz,z1:z1+oz,p:pp,ox,oz,car:1});
+          nCars++;
+        }
+      }
+    }
+    NJ.stats.pk=(NJ.stats.pk||0)+nCars;
   }
   const mf=new THREE.Mesh(F.geo(false),matFlat);mf.receiveShadow=true;mf.matrixAutoUpdate=false;g.add(mf);
   if(Sh.i.length){const ms=new THREE.Mesh(Sh.geo(true),matShop);ms.matrixAutoUpdate=false;ms.receiveShadow=true;g.add(ms);}
@@ -765,7 +852,7 @@ function stepCar(c,dt){
   c.f+=c.v*dt;
   if(c.f>=L){c.i=j;c.f-=L;}
   const k=Math.min(1,c.f/L),wdt=ROAD_W[c.w.t]||5,off=c.w.oneway?0:wdt*.22;
-  const x=ax+(bx-ax)*k+tz*off*-1*-1*0+(-tz)*(-off)*0+tz*off,z=az+(bz-az)*k-tx*off;
+  const x=ax+(bx-ax)*k-tz*off,z=az+(bz-az)*k+tx*off;
   c.o.root.position.set(x,0,z);c.o.root.rotation.y=Math.atan2(tx,tz);
   c.x=x;c.z=z;
   // gentle bump with the player
