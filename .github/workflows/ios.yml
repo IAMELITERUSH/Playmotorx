@@ -1,0 +1,40 @@
+name: Build iPhone app (unsigned .ipa)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the game into the app
+        run: |
+          mkdir -p ios/MotorX/www
+          rsync -a --exclude .git --exclude .github --exclude dashboard --exclude reels --exclude ios --exclude node_modules --exclude legal_pages --exclude '*.md' ./ ios/MotorX/www/
+          du -sh ios/MotorX/www
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build
+        run: |
+          cd ios
+          xcodebuild -project MotorX.xcodeproj -scheme MotorX -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package the .ipa
+        run: |
+          cd ios
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/MotorX.app Payload/
+          ls Payload/MotorX.app | head -20
+          zip -qr MotorX.ipa Payload
+          ls -lh MotorX.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotorX-ipa
+          path: ios/MotorX.ipa
+          retention-days: 14
