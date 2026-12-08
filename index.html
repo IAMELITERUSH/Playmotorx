@@ -371,7 +371,7 @@ body.ctlMin #speedo{bottom:calc(var(--u)*40)}
 #pkPanel{left:50%;transform:translateX(-50%);top:calc(var(--u)*8);bottom:calc(var(--u)*8);width:calc(var(--u)*560);max-width:98vw}
 .pkTag{font-size:calc(var(--u)*10);font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px}.pkTag.tE{background:#166534;color:#bbf7d0}.pkTag.tM{background:#92400e;color:#fde68a}.pkTag.tH{background:#991b1b;color:#fecaca}
 #pkHud{position:fixed;inset:0;z-index:14;pointer-events:none;color:#fff;font-family:inherit}
-#pkHud[hidden],#pkRes[hidden]{display:none}
+#pkHud{display:none!important}#pkRes[hidden]{display:none}
 #pkTitle{position:absolute;left:calc(var(--u)*12);top:calc(var(--u)*104);padding:calc(var(--u)*7) calc(var(--u)*22) calc(var(--u)*7) calc(var(--u)*16);border:2px solid #4aa3ff;border-radius:calc(var(--u)*14);background:rgba(10,24,48,.85);box-shadow:0 0 12px rgba(74,163,255,.5)}
 #pkTitle small{display:block;color:#4aa3ff;font-size:calc(var(--u)*12);font-weight:700;letter-spacing:1px}#pkTitle b{font-size:calc(var(--u)*26);font-weight:800}
 #pkBtns{position:absolute;left:calc(var(--u)*220);top:calc(var(--u)*104);display:flex;gap:calc(var(--u)*10);pointer-events:auto}
@@ -10227,7 +10227,7 @@ var SNS=(function(){
     setGear('D');engineOn=true;cranking=false;syncStart();input.gas=0;input.brake=0;
     PK.state='play';PK.hold=0;PK.t0=performance.now();paused=false;
     hud();el('pkHud').hidden=false;if(mode!=='free')setMode('free');
-    toast(lvDef.name+' — no crashes!',2200);
+    toast('Parking '+lvDef.n+': '+lvDef.name+' — park inside the yellow outline, no crashes!',3800);
   };
   PK.crash=function(){
     if(!PK.on||PK.state!=='play')return;
