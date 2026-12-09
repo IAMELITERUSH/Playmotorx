@@ -524,7 +524,7 @@ input[type=range]{width:calc(var(--u)*220)}
 </style>
 </head>
 <body>
-<noscript><h1>MotorX – Free 3D Open-World Driving Game</h1><p>Drive realistic cars through a 3D open-world city, finish 25 levels, take taxi and delivery missions, try 12 no-crash parking challenges with parking sensors, and play online multiplayer. Controls: arrow keys or WASD to drive, Space or S to brake. Enable JavaScript to play free in your browser.</p></noscript>
+<noscript><a href="/about.html">About MotorX, controls and FAQ</a><h1>MotorX – Free 3D Open-World Driving Game</h1><p>Drive realistic cars through a 3D open-world city, finish 25 levels, take taxi and delivery missions, try 12 no-crash parking challenges with parking sensors, and play online multiplayer. Controls: arrow keys or WASD to drive, Space or S to brake. Enable JavaScript to play free in your browser.</p></noscript>
 
 <div id="splash"><div class="spl">MOTOR<b>X</b></div><div class="spr"></div></div>
 <div id="fxLayer"></div>
@@ -781,7 +781,7 @@ input[type=range]{width:calc(var(--u)*220)}
       <b>Parking</b><span id="pkCount">12 no-crash parking challenges with sensors.</span><em>PLAY</em></div>
   </div>
   <p class="hint">Drag the <b>wheel</b> &bull; hold <b>GAS</b> / <b>BRAKE</b> &bull; hold BRAKE and press <b>START</b>, then tap <b>D</b> on the shifter to drive</p>
-  <p class="legalLine"><a data-legal="privacy">Privacy Policy</a> &bull; <a data-legal="terms">Terms of Use</a> &bull; <a data-legal="support">Support</a></p>
+  <p class="legalLine"><a data-legal="privacy">Privacy Policy</a> &bull; <a data-legal="terms">Terms of Use</a> &bull; <a data-legal="support">Support</a><span id="aboutL"> &bull; <a href="/about.html">About &amp; FAQ</a></span></p>
   <p id="rot">&#8635; Please rotate your phone sideways for the best view.</p>
 </div></div>
 
@@ -859,6 +859,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const SAVE_KEY='motorx_save_v1';
 const DEV=/[?&]dev=1/.test(location.search);   // developer test hooks are off in normal/App Store builds
 // >>> FILL THESE IN before submitting: public support email (shown in-app, used for reports) and the hosted privacy policy URL
+try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var _al=document.getElementById('aboutL');if(_al)_al.remove();}}catch(e){}
 const APP={version:'1.0.0',build:1,privacyUrl:'',supportEmail:'davidabdelnour1234@gmail.com',developer:'MotorX',native:!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())};
 // App Store build uses original car names (no third-party trademarks); web build keeps real names. Override with ?names=real or ?names=generic
 APP.realNames=/[?&]names=real/.test(location.search)?true:/[?&]names=generic/.test(location.search)?false:!APP.native;
