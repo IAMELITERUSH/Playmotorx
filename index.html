@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MotorX – Free 3D Open-World Driving Game</title>
-<meta name="description" content="MotorX is a free 3D open-world driving game for your phone or browser. Drive realistic cars through a huge city, earn coins, buy houses, get your driver license and play with friends online.">
+<meta name="description" content="Play MotorX online for free. Explore a massive 3D open-world driving game right in your browser with 90+ cars, free drive, missions, levels, and multiplayer rooms.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://motorxsite.vercel.app/">
 <meta property="og:type" content="website">
@@ -18,6 +18,8 @@
 <meta property="og:description" content="Drive realistic cars through a huge city, earn coins, buy houses, get your driver license and play with friends online.">
 <meta property="og:url" content="https://motorxsite.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MotorX – Free 3D Open-World Driving Game">
+<meta name="twitter:description" content="Drive 90+ cars through a huge open-world city, beat 25 levels, try parking challenges and play online with friends. Free in your browser.">
 <meta name="twitter:image" content="https://motorxsite.vercel.app/preview.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
@@ -29,7 +31,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#03040a">
 <meta property="og:image" content="https://motorxsite.vercel.app/preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"MotorX","alternateName":"MotorX Game","url":"https://motorxsite.vercel.app/","description":"Free 3D open-world browser driving game with 25 levels, parking challenges, taxi and delivery missions, and online multiplayer.","genre":["Driving","Racing","Open World","Multiplayer"],"gamePlatform":["Web Browser","iOS"],"operatingSystem":"Any","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"MotorX","alternateName":["Motor X","MotorX Game","MotorX Online"],"url":"https://motorxsite.vercel.app/","description":"Free 3D open-world browser driving game with 90+ cars, 25 levels, parking challenges, missions and online multiplayer rooms.","genre":["Driving","Racing","Open World","Multiplayer"],"gamePlatform":["Web Browser","iOS"],"operatingSystem":"Web Browser","applicationCategory":"Game","image":"https://motorxsite.vercel.app/preview.png","sameAs":["https://github.com/IAMELITERUSH/Playmotorx"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@context":"https://schema.org","@type":"WebSite","name":"MotorX","alternateName":["Motor X","MotorX Game","MotorX Online"],"url":"https://motorxsite.vercel.app/","sameAs":["https://github.com/IAMELITERUSH/Playmotorx"]}]</script>
 
 <meta name="apple-mobile-web-app-title" content="MotorX">
 <style>
@@ -254,7 +256,7 @@ body.inhome #mpHud{display:none!important}
 #legalB{font-size:calc(var(--u)*12.5);line-height:1.5;text-align:left;padding-right:4px}
 #legalB h3{margin:12px 0 4px;font-size:calc(var(--u)*14);color:#ffd84d}#legalB p,#legalB li{margin:4px 0;opacity:.92}#legalB ul{padding-left:18px;margin:4px 0}
 #legalB a{color:#7dd3fc}
-.legalLine{font-size:calc(var(--u)*11);opacity:.75;margin:6px 0 0}.legalLine a{color:#9bd6f7;text-decoration:underline;cursor:pointer;padding:0 4px}
+.legalLine{font-size:calc(var(--u)*11);opacity:.75;margin:6px 0 0}#footNav{margin-top:calc(var(--u)*3)}#footAbout{margin:calc(var(--u)*3) 0 0;font-size:calc(var(--u)*10);opacity:.8}#footNav .latest{color:#ffb86b}.legalLine a{color:#9bd6f7;text-decoration:underline;cursor:pointer;padding:0 4px}
 .mpP .mpA{margin-left:6px;background:#374151;color:#fff;border:0;border-radius:calc(var(--u)*7);font-size:calc(var(--u)*11);padding:calc(var(--u)*3) calc(var(--u)*7);cursor:pointer}
 .mpP .mpA.on{background:#b91c1c}
 #mpConsent{font-size:calc(var(--u)*13);line-height:1.5;text-align:left;background:rgba(15,23,42,.85);border:2px solid #334155;border-radius:calc(var(--u)*14);padding:calc(var(--u)*14)}
@@ -605,7 +607,7 @@ input[type=range]{width:calc(var(--u)*220)}
   </div>
   <div id="mpStep2" style="display:none">
     <div class="mpLbl">Room code</div><div id="mpBig"></div>
-    <div class="mpRow"><button id="mpCopy" class="mpBtn sm">Copy code</button><button id="mpShare" class="mpBtn sm">Share</button></div>
+    <div class="mpRow"><button id="mpCopy" class="mpBtn sm">Copy code</button><button id="mpLink" class="mpBtn sm">Copy invite link</button><button id="mpShare" class="mpBtn sm">Share</button></div>
     <div id="mpPlayers"></div>
     <div class="mpRow"><button id="mpGo" class="mpBtn gold">🚗 Start driving</button><button id="mpLeaveL" class="mpBtn sm red">Leave</button></div>
   </div>
@@ -723,6 +725,7 @@ input[type=range]{width:calc(var(--u)*220)}
   <div data-c="acct" class="row"><button class="chip" id="fbB">💡 Ideas or problems</button></div>
 
   <div class="sH" data-c="about">Legal</div>
+  <div data-c="about" class="row"><button class="chip" id="shareCh">📣 Challenge a friend</button></div>
   <div data-c="about" class="row wrap"><button class="chip" data-legal="privacy">Privacy Policy</button><button class="chip" data-legal="terms">Terms of Use</button><button class="chip" data-legal="support">Support &amp; Contact</button></div>
   <div class="sH" data-c="about">Privacy</div>
   <div data-c="about" class="row"><span class="lbl">Usage statistics</span><button class="chip" id="anaB">On</button></div>
@@ -781,7 +784,8 @@ input[type=range]{width:calc(var(--u)*220)}
       <b>Parking</b><span id="pkCount">12 no-crash parking challenges with sensors.</span><em>PLAY</em></div>
   </div>
   <p class="hint">Drag the <b>wheel</b> &bull; hold <b>GAS</b> / <b>BRAKE</b> &bull; hold BRAKE and press <b>START</b>, then tap <b>D</b> on the shifter to drive</p>
-  <p class="legalLine"><a data-legal="privacy">Privacy Policy</a> &bull; <a data-legal="terms">Terms of Use</a> &bull; <a data-legal="support">Support</a><span id="aboutL"> &bull; <a href="/about.html">About &amp; FAQ</a></span></p>
+  <footer id="siteFoot" class="legalLine"><div><a data-legal="privacy">Privacy Policy</a> &bull; <a data-legal="terms">Terms of Use</a> &bull; <a data-legal="support">Support</a></div>
+  <nav id="footNav" aria-label="MotorX guides"><a href="/changelog" class="latest">&#10024; Latest update</a> &bull; <a href="/about">About</a> &bull; <a href="/cars">Cars</a> &bull; <a href="/modes">Modes</a> &bull; <a href="/controls">Controls</a> &bull; <a href="/map">Map</a> &bull; <a href="/faq">FAQ</a> &bull; <a href="/sitemap">Sitemap</a></nav></footer>
   <p id="rot">&#8635; Please rotate your phone sideways for the best view.</p>
 </div></div>
 
@@ -859,7 +863,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const SAVE_KEY='motorx_save_v1';
 const DEV=/[?&]dev=1/.test(location.search);   // developer test hooks are off in normal/App Store builds
 // >>> FILL THESE IN before submitting: public support email (shown in-app, used for reports) and the hosted privacy policy URL
-try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var _al=document.getElementById('aboutL');if(_al)_al.remove();}}catch(e){}
+try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var _al=document.getElementById('footNav');if(_al)_al.remove();}}catch(e){}
 const APP={version:'1.0.0',build:1,privacyUrl:'',supportEmail:'davidabdelnour1234@gmail.com',developer:'MotorX',native:!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())};
 // App Store build uses original car names (no third-party trademarks); web build keeps real names. Override with ?names=real or ?names=generic
 APP.realNames=/[?&]names=real/.test(location.search)?true:/[?&]names=generic/.test(location.search)?false:!APP.native;
@@ -4597,6 +4601,7 @@ function chooseMode(m){
 }
 document.querySelectorAll('.mode').forEach(c=>c.addEventListener('click',()=>{if(c.dataset.m==='multi')mpOpenScreen();else if(c.dataset.m==='parking'){chooseMode('free');PK.openList();}else chooseMode(c.dataset.m);}));
 $('chMode').onclick=showMenu;
+$('shareCh').onclick=async()=>{const t='I just played MotorX! Try to beat my run in this free 3D browser driving game: https://motorxsite.vercel.app/';try{if(navigator.share){await navigator.share({title:'MotorX',text:t});return;}await navigator.clipboard.writeText(t);toast('Challenge copied - paste it to a friend',2200);}catch(e){}};
 
 
 /* ============ v6: signals, fuel, on-foot, properties ============ */
@@ -8387,7 +8392,7 @@ function mpOpenScreen(){
   $('mpScreen').classList.add('show');
   if(MP.on)mpShowRoom();else mpStep(save.mpConsent?1:0);
 }
-$('mpAgree').onclick=()=>{save.mpConsent=1;persist();mpStep(1);};$('mpDecline').onclick=()=>mpCloseScreen();
+$('mpAgree').onclick=()=>{save.mpConsent=1;persist();mpStep(1);if(window.__roomCode)$('mpCode').value=window.__roomCode;};$('mpDecline').onclick=()=>mpCloseScreen();
 function mpCloseScreen(){$('mpScreen').classList.remove('show');}
 $('mpBack').onclick=()=>{if(MP.on)mpLeave();mpCloseScreen();};
 $('mpCreate').onclick=mpCreate;$('mpJoin').onclick=mpJoin;
@@ -8395,7 +8400,10 @@ $('mpCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCa
 $('mpCode').addEventListener('keydown',e=>{if(e.key==='Enter')mpJoin();});
 $('mpName').addEventListener('keydown',e=>{if(e.key==='Enter')($('mpCode').value?mpJoin:mpCreate)();});
 $('mpCopy').onclick=async()=>{try{await navigator.clipboard.writeText(MP.code);toast('Code copied: '+MP.code,1600);}catch(e){toast('Code: '+MP.code,2400);}};
-$('mpShare').onclick=async()=>{const t='Join my MotorX room! Code: '+MP.code;try{if(navigator.share){await navigator.share({title:'MotorX',text:t});return;}await navigator.clipboard.writeText(t);toast('Invite copied',1600);}catch(e){}};
+$('mpLink').onclick=async()=>{const u='https://motorxsite.vercel.app/?room='+MP.code;try{await navigator.clipboard.writeText(u);toast('Invite link copied',1800);}catch(e){toast(u,3200);}};
+$('mpShare').onclick=async()=>{const t='Join my MotorX room! Code: '+MP.code+' or open https://motorxsite.vercel.app/?room='+MP.code;try{if(navigator.share){await navigator.share({title:'MotorX',text:t});return;}await navigator.clipboard.writeText(t);toast('Invite copied',1600);}catch(e){}};
+/* invite link: ?room=CODE opens the multiplayer screen with the code filled in (joins at once if you already agreed and have a name) */
+try{const rm=/[?&]room=([A-Za-z0-9]{5})(?![A-Za-z0-9])/.exec(location.search);if(rm){const rc=rm[1].toUpperCase();setTimeout(()=>{try{mpOpenScreen();if(save.mpConsent){$('mpCode').value=rc;if(mpClean(save.mpName||'').length>=2)mpJoin();else $('mpName').focus();}else window.__roomCode=rc;}catch(e){}},900);}}catch(e){}
 $('mpLeaveL').onclick=()=>{mpLeave();};
 $('mpGo').onclick=()=>{
   if(!MP.on)return;mpCloseScreen();chooseMode('free');
@@ -8835,10 +8843,10 @@ const mxo=document.createElement('div');mxo.innerHTML=`
 <p>This is your name in MotorX. 3–14 letters, numbers, _ . or -. Friends use it to find you and the game owner can send gifts to it.</p>
 <input id="usrI" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username">
 <div class="st" id="usrS"></div><button id="usrOk">Continue</button><button class="g" id="usrX" style="display:none">Cancel</button></div></div>
-<div class="mxo" id="admP"><div class="mxb"><h2>Owner access</h2><p>Enter your owner code.</p>
+<div class="mxo" id="admP" data-nosnippet aria-hidden="true"><div class="mxb"><h2>Owner access</h2><p>Enter your owner code.</p>
 <input id="admC" type="password" inputmode="numeric" autocomplete="off" placeholder="code"><div class="st" id="admPS"></div>
 <button id="admGo">Unlock</button><button class="g" id="admNo">Cancel</button></div></div>
-<div class="mxo" id="admM"><div class="mxb"><h2>🛠 Owner panel</h2>
+<div class="mxo" id="admM" data-nosnippet aria-hidden="true"><div class="mxb"><h2>🛠 Owner panel</h2>
 <p>Gifts are created by the game, not taken from your balance.</p>
 <div class="sec"><b>Gift a player</b><input id="aU" placeholder="their username" autocapitalize="off" spellcheck="false"><input id="aA" type="number" inputmode="numeric" placeholder="coins"><input id="aN" maxlength="60" placeholder="message (optional)">
 <button id="aSend">🎁 Send gift</button><button class="g" id="aCheck">Check username</button></div>
