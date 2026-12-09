@@ -10032,24 +10032,30 @@ var SNS=(function(){
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
   const TX={asph:noiseTex('#4b4e56',90,256,16),walk:noiseTex('#a9a69c',50,128,12),fence:fenceTex(),win:winTex()};
   const COLS=[0xd9d9de,0x15161a,0xb3262a,0x1f56b8,0xf2f2f2,0x4b5058,0x1f7a4a,0xe0b82a,0x7a3fb0,0xe8742a,0x2fa7a3,0x8c8f96];
-  // ---- parked cars (solid) ----
-  function carMesh(par,x,z,h,col,kind){
-    const W=[1.9,1.95,1.72][kind],L=[4.6,4.8,3.9][kind],bh=[.62,.78,.6][kind],ch=[.5,.62,.52][kind],cl=[.52,.62,.55][kind]*L,cz=[-.2,-.3,-.35][kind];
-    const gr=new THREE.Group();gr.position.set(x,0,z);gr.rotation.y=h;par.add(gr);
-    const body=mat(col),glass=mat(0x1b2733,{}),tire=mat(0x0c0c0e);
-    box(gr,W,bh,L,0,.28+bh/2,0,body);
-    box(gr,W*.9,ch,cl,0,.28+bh+ch/2,cz,glass);
-    box(gr,W*.88,.07,cl-.12,0,.28+bh+ch+.03,cz,body);
-    for(const sx of[-1,1])for(const sz of[-1,1]){const w=new THREE.Mesh(WHEEL,tire);w.position.set(sx*(W/2-.08),.33,sz*L*.31);gr.add(w);}
-    for(const sx of[-1,1]){box(gr,.4,.13,.05,sx*W*.3,.62,L/2+.01,bas(0xfff3c4));box(gr,.4,.13,.05,sx*W*.3,.62,-L/2-.01,bas(0xc01818));}
-    return{w:W,l:L};
+  // ---- parked cars: the same car models the rest of the game uses ----
+  const PSPECS=TRAFFIC_SPECS.filter(sp=>BODY[sp.body]&&BODY[sp.body].L<=5.1&&BODY[sp.body].W<=2.06);
+  let carObjs=[];
+  function gameCar(par,x,z,h,r){
+    const sp=PSPECS[Math.floor(r()*PSPECS.length)],col=TRAFFIC_COLS[Math.floor(r()*TRAFFIC_COLS.length)],B=BODY[sp.body];
+    const o=buildCar(sp.body,col,false,sp.snd==='ev',sp);o.root.position.set(x,0,z);o.root.rotation.y=h;par.add(o.root);carObjs.push(o);
+    return{w:B.W,l:B.L};
   }
+  function brickTex(){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#b5523b';x.fillRect(0,0,256,64);
+    for(let r=0;r<4;r++){const y=r*16;x.fillStyle='#e6dccf';x.fillRect(0,y,256,2);for(let b=0;b<8;b++){const bx=(b*32+(r%2?16:0))%256;x.fillRect(bx,y,2,16);}
+      for(let i=0;i<60;i++){x.fillStyle='rgba('+(120+Math.random()*60|0)+',60,40,.25)';x.fillRect(Math.random()*256,y+Math.random()*16,10,4);}}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+  const BRICK=brickTex();
   // ---- level builder state ----
   let obs=[],tgt=null,lot={x:24,z:19},cur=-1,lvDef=null;
   const rng=(s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6d2b79f5|0)>>>0)/4294967296);
   let R=rng(7);
   const A_={
-    car(x,z,h,kind){kind=kind==null?(R()<.6?0:R()<.6?1:2):kind;const m=carMesh(lvG,x,z,h,COLS[Math.floor(R()*COLS.length)],kind);obs.push({t:'b',x,z,h,hl:m.l/2,hw:m.w/2});},
+    car(x,z,h){const m=gameCar(lvG,x,z,h,R);obs.push({t:'b',x,z,h,hl:m.l/2,hw:m.w/2});},
+    wall(x,z,len,h){h=h||0;const gr=new THREE.Group();gr.position.set(x,0,z);gr.rotation.y=h;lvG.add(gr);const th=.8,hg=1.0;
+      const t=BRICK.clone();t.needsUpdate=true;t.repeat.set(len/2.6,1);
+      const side=new THREE.MeshLambertMaterial({map:t}),top=new THREE.MeshLambertMaterial({color:0xe4e1d8});
+      const m=new THREE.Mesh(BOX,[side,side,top,top,side,side]);m.scale.set(len,hg,th);m.position.y=hg/2;gr.add(m);
+      obs.push({t:'b',x,z,h:h+Math.PI/2,hl:len/2,hw:th/2});},
     cone(x,z){const gr=new THREE.Group();gr.position.set(x,0,z);lvG.add(gr);const o=new THREE.Mesh(CONE,mat(0xff6a13));o.position.y=.34;gr.add(o);
       const s=new THREE.Mesh(CONEW,mat(0xf4f4f4));s.position.y=.38;gr.add(s);const b=new THREE.Mesh(CONEB,mat(0x2b2b2e));b.position.y=.03;gr.add(b);obs.push({t:'c',x,z,r:.34});},
     barrier(x,z,h,len){len=len||2.4;const gr=new THREE.Group();gr.position.set(x,0,z);gr.rotation.y=h;lvG.add(gr);
@@ -10083,7 +10089,7 @@ var SNS=(function(){
   }
   // ---- the lot itself for one level ----
   function buildLot(lv){
-    G.remove(lvG);lvG=new THREE.Group();G.add(lvG);obs=[];tgt=null;R=rng(1000+lv.n*37);
+    G.remove(lvG);carObjs.forEach(o=>{try{disposeCar(o);}catch(e){}});carObjs=[];lvG=new THREE.Group();G.add(lvG);obs=[];tgt=null;R=rng(1000+lv.n*37);
     const X=lot.x,Z=lot.z;
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(X*2+1,Z*2+1),new THREE.MeshLambertMaterial({map:TX.asph}));floor.rotation.x=-Math.PI/2;floor.position.y=.0;lvG.add(floor);
     // perimeter wall + fence (solid)
@@ -10113,47 +10119,59 @@ var SNS=(function(){
   function setTargetColor(ok){const c=ok?0x35e07a:0xffd84d;if(c===tgCol)return;tgCol=c;tgLines.forEach(o=>o.material.color.setHex(c));tgFill.material.color.setHex(c);}
 
   // ---- geometry helpers ----
-  // bay frame: perpendicular row along x at back wall z=zw, cars nose-in (heading 0). Returns gap centre.
+  const SLOT=2.45;
+  // perpendicular bays along the back wall; returns the empty bay
   function bays(A,o){
-    const Wn=1.9,gw=o.W+o.m,gx=o.gx||0,zc=o.zc,cars=o.cars||3;
+    const gw=o.W+o.m,gx=o.gx||0,zc=o.zc,cars=o.cars||3;
     A.line(gx-gw/2,zc,0,.12,o.L+.5);A.line(gx+gw/2,zc,0,.12,o.L+.5);
     for(let s=-1;s<=1;s+=2){
-      let x=gx+s*(gw/2+Wn/2);
-      for(let i=0;i<cars;i++){A.car(x,zc,o.rev?Math.PI:0,0);A.line(x+s*(Wn/2+.45),zc,0,.12,o.L+.5);x+=s*(Wn+.9);}
+      let x=gx+s*(gw/2+SLOT/2);
+      for(let i=0;i<cars;i++){A.car(x,zc,o.rev?Math.PI:0);A.line(x+s*(SLOT/2),zc,0,.12,o.L+.5);x+=s*SLOT;}
     }
     return{x:gx,z:zc,h:0,w:gw-.08,l:o.L+.6};
   }
-  function parallel(A,o){ // row along x at curb z=zc (curb on +z side), gap in the middle
+  function parallel(A,o){
     const gl=o.L+o.m,gx=o.gx||0;
-    for(let s=-1;s<=1;s+=2){let x=gx+s*(gl/2+2.4);for(let i=0;i<(o.cars||3);i++){A.car(x,o.zc,Math.PI/2,0);x+=s*5.5;}}
-    const ccz=o.zc+1.1+.45;A.block(0,o.zc+(o.W/2)+.45+.5,lot.x*2,1,.25,0x9a9a9a);
+    for(let s=-1;s<=1;s+=2){let x=gx+s*(gl/2+2.7);for(let i=0;i<(o.cars||3);i++){A.car(x,o.zc,Math.PI/2);x+=s*5.6;}}
+    A.block(0,o.zc+(o.W/2)+.45+.5,lot.x*2,1,.25,0x9a9a9a);
     return{x:gx,z:o.zc,h:Math.PI/2,w:o.W+.6,l:gl-.15};
   }
-  // ---- the 12 levels ----
+  // brick slalom: walls alternate sides so the car has to weave; gap shrinks as levels go up
+  function course(A,n,wTop,cones){
+    const N=DIFF.walls[n-1],g=DIFF.gap[n-1],X=lot.x,z0=-lot.z,zs=[];
+    for(let k=1;k<=N;k++)zs.push(z0+(wTop-z0)*k/(N+1));
+    zs.forEach((z,k)=>{const L=2*X-g,left=k%2===0,cx=left?-g/2:g/2;A.wall(cx,z,L,0);
+      // jersey barrier + cone near each gap so the opening is tighter than it looks
+      const gx=left?X-g-.6:-X+g+.6;A.cone(gx,z+(k%2?1.2:-1.2));if(n>=7)A.cone(left?X-g-.2:-X+g+.2,z+(k%2?-1.3:1.3));});
+    for(let i=0;i<(cones||0);i++){const zz=zs.length?z0+2+R()*(zs[zs.length-1]-z0-4):-8+R()*10;A.cone(-X*.5+R()*X,zz);}
+    const zb=zs.length?(z0+zs[0])/2:-12;
+    return{x:-X+4,z:zb,h:Math.PI/2};
+  }
+  const DIFF={walls:[0,0,1,1,1,2,2,2,2,2,3,3],gap:[0,0,10,9.4,8.8,8.2,7.6,7.2,6.9,6.6,6.3,6.0],
+    mP:[1.9,1.7,1.55,1.4,0,1.15,1.0,0,0,.85,0,0],mPar:[0,0,0,0,3.4,0,0,2.8,0,0,2.1,0],mG:[0,0,0,0,0,0,0,0,1.1,0,0,.75]};
+  const bayRow=()=>lot.z-5.2;
   const LV=[
-   {n:1,tier:'EASY',name:'Pull In',reward:8000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;const t=bays(A,{W:c.W,L:c.L,m:1.7,zc,cars:3});this.t=t;this.start={x:0,z:-lot.z+5,h:0};}},
-   {n:2,tier:'EASY',name:'Between Two',reward:10000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;this.t=bays(A,{W:c.W,L:c.L,m:1.35,gx:6,zc,cars:3});A.cone(-6,-6);A.cone(-8,-4);A.cone(2,-9);this.start={x:-14,z:-lot.z+6,h:0};}},
-   {n:3,tier:'EASY',name:'Back It In',reward:12000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;this.t=bays(A,{W:c.W,L:c.L,m:1.2,gx:-4,zc,cars:3,rev:1});A.cone(10,3);A.cone(14,3);this.start={x:15,z:-4,h:-Math.PI/2};}},
-   {n:4,tier:'EASY',name:'Cone Corner',reward:15000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;this.t=bays(A,{W:c.W,L:c.L,m:1.1,gx:3,zc,cars:3});for(let i=0;i<5;i++)A.cone(-12+i*2.6,-4);A.barrier(-14,2,Math.PI/2,3);this.start={x:-18,z:-9,h:Math.PI/2};}},
-   {n:5,tier:'MEDIUM',name:'Parallel Start',reward:22000,build(A,c){const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:3.0,zc,cars:3,gx:2});A.cone(-16,2);this.start={x:-19,z:zc-3.3,h:Math.PI/2};}},
-   {n:6,tier:'MEDIUM',name:'Parallel Tight',reward:28000,build(A,c){const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:2.2,zc,cars:3,gx:0});this.start={x:-19,z:zc-3.4,h:Math.PI/2};}},
-   {n:7,tier:'MEDIUM',name:'Parallel Lane',reward:34000,build(A,c){const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:1.9,zc,cars:3,gx:-2});A.barrier(12,zc-7.5,0,2.6);A.cone(-14,zc-6);A.cone(8,zc-5.3);this.start={x:-19,z:zc-3.8,h:Math.PI/2};}},
-   {n:8,tier:'MEDIUM',name:'Angle Park',reward:42000,build(A,c){
-      const ang=Math.PI/4,Wn=1.9,gw=c.W+1.0,d=gw/2+Wn/2,sx=d/Math.sin(ang),zc=lot.z-(c.L+.6)/2*Math.cos(ang)-(c.W/2)*Math.sin(ang)-1.3,gx=-1;
-      for(const s of[-1,1]){let x=gx+s*sx;for(let i=0;i<3;i++){A.car(x,zc,ang,0);x+=s*((Wn+.9)/Math.sin(ang));}}
-      A.cone(-12,-4);A.cone(10,-6);this.t={x:gx,z:zc,h:ang,w:gw-.1,l:c.L+.6};this.start={x:-16,z:-10,h:Math.PI/2};}},
-   {n:9,tier:'HARD',name:'Chicane Bay',reward:60000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;this.t=bays(A,{W:c.W,L:c.L,m:.95,gx:5,zc,cars:3});
-      for(let i=0;i<4;i++)A.cone(-14+i*5.5,-7.5+(i%2?-2.6:2.6));this.start={x:-20,z:-6,h:Math.PI/2};}},
-   {n:10,tier:'HARD',name:'Barrier Run',reward:80000,build(A,c){const zc=lot.z-(c.L+.6)/2-.3;this.t=bays(A,{W:c.W,L:c.L,m:.9,gx:-5,zc,cars:3});
-      A.barrier(-10,-6,0,4.6);A.barrier(-4,-1,Math.PI/2,5);A.barrier(4,-8,0,4.6);A.barrier(10,-3,Math.PI/2,5);A.cone(0,4);this.start={x:16,z:-12,h:Math.PI};}},
-   {n:11,tier:'HARD',name:'The Garage',reward:110000,build(A,c){
-      const gw=c.W+.85,gl=c.L+1.1,gx=8,gz=lot.z-gl/2-.4;
+   {n:1,tier:'EASY',name:'Pull In',reward:8000,build(A,c){const st=course(A,1,5,3);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[0],zc:bayRow(),cars:3});this.start={x:-2,z:-13,h:0};}},
+   {n:2,tier:'EASY',name:'Between Two',reward:10000,build(A,c){course(A,2,5,5);A.barrier(-8,0,Math.PI/2,4);A.barrier(8,-4,Math.PI/2,4);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[1],gx:6,zc:bayRow(),cars:3});this.start={x:-14,z:-13,h:0};}},
+   {n:3,tier:'EASY',name:'Back It In',reward:12000,build(A,c){const st=course(A,3,5.5,2);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[2],gx:-4,zc:bayRow(),cars:3,rev:1});this.start=st;}},
+   {n:4,tier:'EASY',name:'Cone Corner',reward:15000,build(A,c){const st=course(A,4,5.5,4);A.barrier(-14,8,Math.PI/2,3);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[3],gx:3,zc:bayRow(),cars:3});this.start=st;}},
+   {n:5,tier:'MEDIUM',name:'Parallel Start',reward:22000,build(A,c){const st=course(A,5,4,3);const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:DIFF.mPar[4],zc,cars:3,gx:2});this.start=st;}},
+   {n:6,tier:'MEDIUM',name:'Weave & Park',reward:28000,build(A,c){const st=course(A,6,5,4);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[5],gx:-3,zc:bayRow(),cars:3});this.start=st;}},
+   {n:7,tier:'MEDIUM',name:'Tight Gaps',reward:34000,build(A,c){const st=course(A,7,5,5);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[6],gx:4,zc:bayRow(),cars:3,rev:1});this.start=st;}},
+   {n:8,tier:'MEDIUM',name:'Parallel Weave',reward:42000,build(A,c){const st=course(A,8,3.5,4);const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:DIFF.mPar[7],zc,cars:3,gx:-2});this.start=st;}},
+   {n:9,tier:'HARD',name:'The Garage',reward:60000,build(A,c){
+      const st=course(A,9,2,4);const gw=c.W+DIFF.mG[8],gl=c.L+1.1,gx=8,gz=lot.z-gl/2-.4;
       A.block(gx-gw/2-.5,gz,1,gl+.6,3.2,0x7d818a);A.block(gx+gw/2+.5,gz,1,gl+.6,3.2,0x7d818a);A.block(gx,gz+gl/2+.55,gw+2,1,3.2,0x7d818a);
       A.block(gx-gw/2-.5-6.5,gz-.2,12,1,.9,0x8f939a);A.block(gx+gw/2+.5+6.5,gz-.2,12,1,.9,0x8f939a);
-      A.cone(gx-4,gz-gl/2-6);A.cone(gx+3.5,gz-gl/2-8);A.barrier(gx-9,gz-gl/2-4,Math.PI/2,3);
-      this.t={x:gx,z:gz,h:0,w:gw-.06,l:gl-.1};this.start={x:gx-10,z:gz-gl/2-9,h:Math.PI/2};}},
-   {n:12,tier:'HARD',name:'Final Squeeze',reward:160000,build(A,c){const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:1.55,zc,cars:3,gx:3});
-      A.barrier(-6,zc-6.4,0,2.6);A.barrier(14,zc-7.2,0,2.6);A.cone(-14,zc-4.2);A.cone(10,zc-3.4);A.cone(-1,zc-5.6);this.start={x:-19,z:zc-3.7,h:Math.PI/2};}}
+      this.t={x:gx,z:gz,h:0,w:gw-.06,l:gl-.1};this.start=st;}},
+   {n:10,tier:'HARD',name:'Narrow Bay',reward:80000,build(A,c){const st=course(A,10,3.5,6);this.t=bays(A,{W:c.W,L:c.L,m:DIFF.mP[9],gx:-5,zc:bayRow(),cars:3});A.barrier(0,3,Math.PI/2,3);this.start=st;}},
+   {n:11,tier:'HARD',name:'Tight Parallel',reward:110000,build(A,c){const st=course(A,11,4,6);const zc=lot.z-3.6;this.t=parallel(A,{W:c.W,L:c.L,m:DIFF.mPar[10],zc,cars:3,gx:3});this.start=st;}},
+   {n:12,tier:'HARD',name:'Final Squeeze',reward:160000,build(A,c){
+      const st=course(A,12,4,7);const gw=c.W+DIFF.mG[11],gl=c.L+.9,gx=-6,gz=lot.z-gl/2-.4;
+      A.block(gx-gw/2-.5,gz,1,gl+.6,3.2,0x7d818a);A.block(gx+gw/2+.5,gz,1,gl+.6,3.2,0x7d818a);A.block(gx,gz+gl/2+.55,gw+2,1,3.2,0x7d818a);
+      A.block(gx-gw/2-.5-7,gz-.2,13,1,.9,0x8f939a);A.block(gx+gw/2+.5+7,gz-.2,13,1,.9,0x8f939a);
+      A.car(gx+gw/2+2.6,gz-5.2,Math.PI/2);A.car(gx-gw/2-3.2,gz-5.2,Math.PI/2);
+      this.t={x:gx,z:gz,h:0,w:gw-.06,l:gl-.1};this.start=st;}}
   ];
   LV.forEach(l=>l.id='K'+l.n);
 
